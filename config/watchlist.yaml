@@ -27,11 +27,7 @@ universe:
   # three consecutive digest windows and lost the bench comparison to SHOP.
   - ticker: SHOP
     tags: [software, r40]
-  - ticker: RBRK
-    tags: [software, r40]
   - ticker: FTNT
-    tags: [software, r40]
-  - ticker: OKTA
     tags: [software, r40]
   - ticker: DT
     tags: [software, r40]
@@ -58,6 +54,18 @@ universe:
   # highest-scoring bench name, enters 5th on the fundamental leg.
   - ticker: APPF
     tags: [software, r40]
+  # rotation round 15 (2026-11-21, SPEC 7.0.1): OKTA demoted to bench, ZETA
+  # promoted. OKTA sat bottom-3 for 7 consecutive windows; ZETA, the
+  # highest-scoring growth-tier bench name (41.0 percent), enters 4th on the
+  # fundamental leg after its first full window on the bench.
+  - ticker: ZETA
+    tags: [software, r40]
+  # rotation round 16 (2026-11-28, SPEC 7.0.1): RBRK demoted to bench, GWRE
+  # promoted, read against the list after round 15. RBRK sat bottom-3 for 3
+  # consecutive windows; GWRE, the highest-scoring growth-tier bench name left
+  # (22.7 percent), enters 10th on the fundamental leg.
+  - ticker: GWRE
+    tags: [software, r40]
 # rotation round 7 (2026-09-29, SPEC 7.0.1): bench refreshed from a screen of
 # 28 candidates on the watchlist basis. ADSK, APPF, GWRE added (r40_trend-live,
 # pass r40_fcf, 18 to 23 percent growth, fundamental 46 to 74); TWLO dropped
@@ -66,13 +74,17 @@ universe:
 # under the growth-first swap rule (growth 41.0 percent, fundamental 63.3,
 # r40_fcf 54.6, r40_trend-live; flagged dilution). Eligible to swap in after
 # one full digest window on the bench.
-bench: [WDAY, ZM, S, GWRE, ESTC, ZS, ZETA]   # reserve swap candidates, shadow-scored, never ranked; owner-gated like universe
+# bench refresh (2026-11-28, SPEC 7.0): KVYO added from the round 16 screen
+# (growth 27.0 percent, fundamental 35.8, r40_fcf 41.6, r40_trend-live; no
+# flags), the screen's rule pick once no bench name cleared the tail. Eligible
+# to swap in after one full digest window on the bench.
+bench: [WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, KVYO]   # reserve swap candidates, shadow-scored, never ranked; owner-gated like universe
 # Bench screen pool: `python -m sentinel.screen` scores these in memory when the
 # weekly digest's swap check says the bench needs refreshing. Never fetched by a
 # run and never cached; edit freely. Seeded with the round-7 screen's names that
 # are not already in the universe or on the bench (CWAN dropped: no price data).
 screen:
-  candidates: [QLYS, INTU, ADBE, CRM, KVYO, DUOL, DOCS, APP, VEEV, AXON, PATH,
+  candidates: [QLYS, INTU, ADBE, CRM, DUOL, DOCS, APP, VEEV, AXON, PATH,
                PCOR, NTNX, TOST, TYL, PCTY, BILL, TENB, TTD, SAIL, PAYC, TWLO]
 benchmark: SPY
 report:
