@@ -516,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
 
         sent, status = send_report(
             html_email,
-            subject=f"Ticker Sentinel · {date.today().isoformat()}",
+            subject=f"Ticker Sentinel · {today.isoformat()}",
             images={f"spark_{t}": png for t, png in sparks.items()},
         )
         if not sent:

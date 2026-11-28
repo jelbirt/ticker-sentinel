@@ -516,7 +516,9 @@ def test_dry_run_is_pinned_to_the_fixture_as_of_date(tmp_path, monkeypatch):
     import datetime as dt
 
     from sentinel import run
-    from sentinel.data.fixtures import FIXTURE_AS_OF
+    from sentinel.config import load_config
+    from sentinel.data.fixtures import FIXTURE_AS_OF, FIXTURE_NOW
+    from sentinel.report.builder import local_timestamp
 
     class Later(dt.date):   # a real date long after every fixture goes stale
         @classmethod
@@ -527,7 +529,10 @@ def test_dry_run_is_pinned_to_the_fixture_as_of_date(tmp_path, monkeypatch):
     assert run.main(["--dry-run", "--no-email", "--out-dir", str(tmp_path)]) == 0
     html = (tmp_path / "report.html").read_text()
 
-    assert f"{FIXTURE_AS_OF.isoformat()} · built 07:00 EDT · dry run" in html
+    # the header time comes from the fixed moment, in whatever display zone
+    # the committed config names (07:00 EDT for America/New_York)
+    stamp, _ = local_timestamp(FIXTURE_NOW, load_config().timezone)
+    assert f"{FIXTURE_AS_OF.isoformat()} · built {stamp} · dry run" in html
     assert "2030" not in html
     assert "What changed today" in html and "(vs 2026-08-04)" in html
     with (tmp_path / "scores.csv").open() as fh:     # every fixture name scored
