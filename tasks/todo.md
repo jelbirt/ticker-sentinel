@@ -15,14 +15,7 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- `claude/rotation-rounds-15-16-994aaa` (opened 2026-11-28, PR #58, worktree
-  `.claude/worktrees/rotation-rounds-15-16-994aaa`): refreshes #15 and #16
-  (issues #55, #56). Round 15 swaps OKTA out for ZETA; round 16, read against
-  the list after round 15, swaps RBRK out for GWRE; KVYO joins the bench.
-  Touches `SPEC.md` and `config/watchlist.yaml` only.
-- Owner gate after merge: one `python -m sentinel.backfill --apply --tickers
-  KVYO` on main (bot pen), landed as its own commit, before the 12-05 run so
-  KVYO is eligible for round 17.
+- none open.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
@@ -39,6 +32,14 @@ made every second merge conflict here.
   relation instead.
 
 ## Done
+- `claude/rotation-rounds-15-16-994aaa` (2026-11-28, merged as PR #58,
+  worktree torn down): refreshes #15 and #16 (issues #55, #56) recorded
+  together. Round 15 swapped OKTA out for ZETA; round 16, read against the
+  list after round 15, swapped RBRK out for GWRE; KVYO joined the bench from
+  the screen (35.8, clearing HUBS by 0.14). Apply `ce97220` (owner-approved,
+  run on main after the merge): KVYO 7 to 16 quarters, 20 of 20 overlap
+  checks matched; scored from the new cache at 35.8, `r40_trend` -0.047,
+  live.
 - `claude/fix-fixed-asof-date-c331c0` (2026-11-28, merged as PR #57,
   worktree torn down): from 2026-11-17 five tests and the hand-run
   `--dry-run` read the real clock while the fixture statements (newest
@@ -333,7 +334,7 @@ made every second merge conflict here.
 ## Next gates (owner)
 - Weekly watchlist candidate refresh: live since 2026-08-15. A digest issue
   opens Saturdays (label `watchlist-refresh`, owner-assigned); do the refresh
-  from the issue. Bench: WDAY, ZM, S, GWRE, ESTC, ZS, ZETA (a structured `bench:`
+  from the issue. Bench: WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, KVYO (a structured `bench:`
   key in watchlist.yaml). Calibration complete: rounds 1-5 (issues #6, #22, #24, #25, #26)
   all closed with no changes; the option-3 decision (2026-08-31, SPEC 7.0.1
   round 3) is STAY MANUAL, reaffirmed 2026-09-17 (round 5: 14 of 20
@@ -359,16 +360,14 @@ made every second merge conflict here.
   market selloff moved the attention list on the technical leg, and the
   same three qualifiers held. Round 14 (issue #50, 2026-11-14, PR #52)
   retires the round-7 `r40_fcf` hold, which had left no path to a swap,
-  and swaps ZS for APPF under the amended rule. Standing watch items for
-  refresh #15 (Sat 2026-11-21): OKTA against GWRE under the amended rule,
-  APPF's first window on the watchlist, PANW (11-18) and ESTC (11-19)
-  report, and the bench needs new candidates before round 16 (after GWRE
-  no bench name clears the tail on entry). PR #53 (2026-11-14) made the
+  and swaps ZS for APPF under the amended rule. PR #53 (2026-11-14) made the
   swap growth-first and added the weekly bench check and the screen; its
   first screen picked ZETA, benched by PR #54 with its history applied
-  (041030e). If all five runs from 11-17 to 11-21 record, round 15 is its
-  first full window, so the round-15 swap check should name ZETA rather
-  than GWRE for OKTA's slot (a run that fails to record defers it to round
-  16). The digest's growth column fills from the first run after PR #53.
+  (041030e). Rounds 15 and 16 (issues #55 and #56,
+  recorded together 2026-11-28, PR #58) made two swaps, one per round: OKTA
+  out for ZETA, then RBRK out for GWRE; KVYO joined the bench (apply
+  `ce97220`). Standing watch items for refresh #17 (Sat 2026-12-05): GTLB
+  reads 3 of 3 if it is still in the bottom 3 on 12-05, and KVYO is the only
+  bench name that clears the tail behind it (by 0.14 points).
 - (done) First scheduled run after merge created `data/cache/run_history.json`
   on 2026-08-07; change detection live since 2026-08-08.
