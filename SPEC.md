@@ -351,7 +351,7 @@ written from observed rounds rather than guessed up front. From refresh #3 the
 checklist adds the decision on automating proposal drafting against this rubric
 vs staying manual.
 
-**Working rubric (as of round 14):**
+**Working rubric (as of round 16):**
 - Act on **decay-gate hit counts**, not on composite deltas. A name with 0 gate
   hits has not shown persistent decay however far its composite moved. But read
   a zero for what it is: the gate needs `r40_trend` below
@@ -1377,6 +1377,163 @@ recorded 2026-11-14 with round 13):**
 - What mattered: the level table's window counts read against the bench's
   fundamental scores, once the hold no longer overruled them. What was
   noise: change activity (score 11, revisions 9, short interest 8).
+
+**Round 15 (issue #55, 2026-11-21, window 2026-11-17 to 2026-11-21, 5 runs):**
+- Outcome: one swap, OKTA out (demoted to the bench, still shadow-scored and
+  keeps its cache) and ZETA in, the second swap under the amended level rule
+  (condition 2). Worked on 2026-11-28 together with round 16, round 15 first
+  against the list as it stood; both take effect when the owner merges.
+  Every daily-report and weekly-refresh run in the window succeeded.
+- Level table: OKTA (23.1, `r40_fcf` 42.4, `r40_sbc_adj` 26.1, 7th
+  consecutive bottom-3 window, windows 9 to 15) is the only qualifier, the
+  name round 14 put next in line. RBRK (27.3, 61.0 and 38.8) is at 2 of 3
+  (windows 14 and 15). GTLB (30.7, 43.2 and 21.4) enters the bottom 3 at
+  1 of 3 now that ZS has left; it was 4th on 11-14. All three were flat on
+  the fundamental leg all window. Bottom 3 on the window's last run (11-21):
+  OKTA 23.1, RBRK 27.3, GTLB 30.7.
+- Replacement: ZETA is the highest-scoring eligible growth-tier bench name
+  (fundamental 63.3, growth 41.0 percent, `r40_fcf` 54.6, `r40_trend`
+  +0.073 live, flagged `dilution` and `passes_all_r40`). Round 14's
+  condition held: PR #54 merged on 2026-11-15, before the 11-17 run, and all
+  five runs recorded history, so this window is ZETA's first full one on the
+  bench. GWRE (46.2, growth 22.7) is the only other eligible growth-tier
+  name that clears the tail, and scores lower. On the 11-21 scores ZETA
+  enters 4th of 20 on the fundamental leg (behind PLTR 100, FTNT 87.8 and
+  ADSK 73.6), and after the swap the bottom 3 are RBRK 27.3, GTLB 30.7 and
+  SNOW 33.3. Its cache holds 16 quarters (2022-12-31 to 2026-09-30, revenue,
+  OCF, capex and SBC all filled) from apply 041030e on 2026-11-14, so no
+  further backfill is needed. Its technical leg swung inside the window
+  (T 84.2 on 11-17 to 40.6 on 11-21, composite 71.7 to 54.2, `uptrend` to
+  `mixed`) and was back at 83.3 on 11-28; the rule reads the fundamental
+  leg. Its `r40_sbc_adj` was not checked (bench names are not in the daily
+  raw file).
+- Boundary: the 11-17 boundary run carried no fundamental step; its only
+  changes were the round-14 roles (ZS to the bench, APPF in). No name
+  stepped inside the window either: PANW (reported 11-18) and ESTC (11-19)
+  had not posted by 11-21 (round 16 records both).
+- Attribution: APPF's -26.9 (65.2 to 38.3, rank 5 to 6) in its first window
+  on the watchlist is technical, with F flat at 55.5: T 79.7 to 12.5, most
+  of it on the 11-18 run (T 79.7 to 19.7), the run that listed APPF in the
+  Deterioration watch at -24.0. HUBS's -24.3 (45.7 to 21.4) measures from a
+  one-run bounce: T 0.0 on 11-14, 60.7 (`uptrend`) on 11-17, back to 0.0 on
+  11-18. Its death cross on 11-20 is the window's one flag-set row and one
+  new cross. HUBS ranked 20th all window, but at F 35.7 it is not in the
+  bottom 3. SHOP's -8.4 is technical (T 21.0 to 0.0), still in warm-up.
+- Bench: composite moves are technical (ZS 19.0 to 26.0, ZETA 71.7 to
+  54.2); fundamentals unchanged. After this swap the bench is WDAY 24.1,
+  ZM 33.8, S 0.0, GWRE 46.2, ESTC 15.4, ZS 16.7 and OKTA 23.1 on the
+  fundamental leg. OKTA's bench spell starts at its first bench run, so it
+  is not eligible for a full window. GWRE is the growth-tier replacement for
+  RBRK in round 16.
+- Deterioration watch: 10 listings in 5 runs (1, 3, 0, 4, 2); 11-19 printed
+  "nothing cleared a threshold". HUBS, SHOP and DT each listed twice.
+- LLM tone (PR #39): 1 rejection in 25 calls (11-19), a narrative that
+  dropped a digest ticker (SNOW).
+- Decay gate: 0 hits. Lowest `r40_trend` in the universe RBRK -0.035, OKTA
+  -0.006; on the bench S -0.033, ESTC -0.021, ZS -0.018; all against -0.10.
+  Coverage 18 of 20 live (MNDY, SHOP still in warm-up).
+- Automate-vs-manual: stay manual.
+- Watch items for round 16: RBRK at 2 of 3 against GWRE, GTLB at 1 of 3,
+  PANW's and ESTC's quarters posting.
+- What mattered: the level table read against a screened bench name in its
+  first eligible window. What was noise: change activity (score 14, rank
+  10, trend state 10; OKTA the noisiest name at 7, its T swinging between
+  about 42 and 83 run to run).
+
+**Round 16 (issue #56, 2026-11-28, window 2026-11-24 to 2026-11-28, 5 runs):**
+- Outcome: one swap, read against the list after round 15: RBRK out
+  (demoted to the bench, still shadow-scored and keeps its cache) and GWRE
+  in. Then a bench refresh: no eligible bench name clears the tail after the
+  swap, so the screen's pick, KVYO, joins the bench. Every daily-report and
+  weekly-refresh run in the window succeeded.
+- Reading the digest: issue #56 names OKTA and RBRK as qualifiers and ZETA
+  as the rule's pick, because it compares against the configured list, which
+  still carried OKTA in the universe and ZETA on the bench. With round 15
+  applied first, OKTA has left, so RBRK is the only qualifier. Checked with
+  an offline digest replay on the round-15 config (`python -m
+  sentinel.digest --date 2026-11-28`): "RBRK qualifies", and "The rule would
+  promote GWRE".
+- Level table: RBRK (27.3, `r40_fcf` 61.0, `r40_sbc_adj` 38.8, 3rd
+  consecutive bottom-3 window, windows 14 to 16) qualifies, carrying
+  dilution, both SBC tiers and the lowest `r40_trend` in the universe
+  (-0.035) in all three. GTLB (30.7, 43.2 and 21.4) is at 2 of 3. SNOW
+  (33.3) was 4th on both window-end runs while OKTA still scored. Bottom 3 on
+  11-28 against the list after round 15: RBRK 27.3, GTLB 30.7, SNOW 33.3.
+- Replacement: GWRE is the highest-scoring eligible growth-tier bench name
+  left (fundamental 46.2, growth 22.7 percent, `r40_fcf` 47.0, `r40_trend`
+  0.010 live, no flags). The other growth-tier bench names (S 0.0, ZS 16.7,
+  ESTC 18.6) do not clear the tail, and OKTA is not eligible yet. On the
+  11-28 scores GWRE enters 10th of 20 on the fundamental leg (behind PLTR,
+  FTNT, ADSK, PANW, ZETA, SHOP, APPF, DDOG and NOW), and after the swap the
+  bottom 3 are GTLB 30.7, SNOW 33.3 and IOT 35.0. Its cache holds 16
+  quarters (2022-10-31 to 2026-07-31, all four fields filled) from the
+  round-7 seed (3001feb), so no backfill is needed. Its technical leg was 0.0
+  on every run of both windows (composite 27.7, `downtrend` from 11-18 to
+  11-27, `mixed` on 11-28), so it will rank low on the composite; the rule
+  reads the fundamental leg.
+  It reports 12-03, inside round 17's window.
+- ZM: issue #56 says ZM would clear the tail. That test used OKTA as the
+  outgoing name; with RBRK outgoing, ZM's 33.8 lands in the bottom 3 (GTLB
+  30.7, SNOW 33.3, ZM 33.8), so it does not clear. It is also a fallback-tier
+  grower (5.0 percent).
+- Boundary: ESTC (bench) stepped on the 11-24 boundary run, invisible to the
+  window delta (round-5 line): F 15.4 to 18.6, `r40_trend` -0.021 to +0.003,
+  `r40_fcf` 35.5 to 36.0, growth 16.2 to 16.5 percent; it reported 11-19,
+  so it posted five days later. PANW stepped inside the window on 11-26: F
+  48.1 to 64.1 (`r40_fcf` 60.3 to 64.6, growth 24.5 to 30.3 percent,
+  `r40_trend` 0.078 to 0.107), gaining `passes_all_r40` (the window's one
+  flag-set row) with dilution and high SBC still set; rank 5 to 2 by 11-28.
+  It reported 11-18 and posted eight days later (the posting-lag line,
+  rounds 12 and 13). With PANW at 64.1, ZETA's 63.3 would sit 5th on the
+  11-28 scores rather than 4th.
+- Holiday: there was no session on 11-26 (Thanksgiving), so the 11-27 run
+  read the same last close as the 11-26 run and the two runs match on the
+  technical leg.
+- Attribution: CRWD's -8.0 (39.3 to 31.3, T 41.2 to 21.3, a dip to T 8.3 on
+  11-26) and NET's -5.2 (37.4 to 32.2, T 34.0 to 20.9) are technical, with
+  F flat. On the bench, ZS (T 40.1 to 81.9) and S (T 43.1 to 84.0) moved up
+  on the 11-24 boundary run, also technical.
+- Bench and refresh: after this swap the bench is WDAY 24.1, ZM 33.8, S
+  0.0, ESTC 18.6, ZS 16.7, OKTA 23.1 and RBRK 27.3 on the fundamental leg.
+  Tested against the next outgoing name (GTLB, the lowest score), 0 eligible
+  bench names clear the tail (offline digest replay on the round-16
+  config), so the bench refresh step applies (SPEC 7.0). The
+  `python -m sentinel.screen` run on 2026-11-28, against the 11-28 run,
+  picks KVYO: fundamental 35.8, growth 27.0 percent, `r40_fcf` 41.6,
+  `r40_trend` -0.047 live, no flags, EDGAR history verified to 16 quarters.
+  It is the only live growth-tier candidate that clears the tail, and only
+  just: with GTLB out the bottom 3 would be SNOW 33.3, IOT 35.0 and HUBS
+  35.7, so KVYO clears by 0.1. Its `r40_trend` would also be the lowest in
+  the universe, though well above -0.10. DUOL (79.1, growth 38.7) would
+  clear but is in warm-up (yfinance only, 7 quarters; its EDGAR overlap
+  check fails 3 of 20), so it is not eligible. Five fallback-tier
+  candidates clear (QLYS 63.2, INTU 62.9, ADBE 57.8, CRM 53.5, PAYC 49.7),
+  but the rule takes a growth-tier name first. KVYO joins the bench and
+  leaves `screen.candidates`. Backfill dry run (2026-11-28): ACCEPT, 7 to
+  16 quarters, 8 empty cells filled, 20 of 20 overlap checks matched, so the
+  owner-gated `--apply --tickers KVYO` follows the merge. If the merge lands
+  before the 12-01 run and all five runs of that window record history,
+  round 17 is KVYO's first full window on the bench. Liveness is read from
+  the latest snapshot, so the apply only has to land before the 12-05 run.
+- Deterioration watch: 8 listings in 5 runs (3, 4, 1, 0, 0); 11-27 and
+  11-28 printed "nothing cleared a threshold". ADSK's one listing (11-26,
+  composite -7.2) carried the widest estimate cuts (25 down vs 1 up).
+- LLM tone (PR #39): 5 rejections in 25 calls (11-24, 11-25 twice, 11-27,
+  11-28), each a narrative that dropped a digest ticker (PANW, DDOG twice,
+  TEAM, APPF), up from 1 in round 15.
+- Decay gate: 0 hits. Lowest `r40_trend` in the universe RBRK -0.035, OKTA
+  -0.006; on the bench S -0.033, ZS -0.018, with ESTC positive from 11-24;
+  all against -0.10. Coverage 18 of 20 live (MNDY, SHOP still in warm-up).
+- Automate-vs-manual: stay manual.
+- Watch items for round 17: GTLB at 2 of 3, with KVYO the only bench name
+  that would clear behind it, and only if it stays eligible and above the
+  tail. ZETA's and GWRE's first window on the watchlist. GTLB, OKTA and MDB
+  (12-01), SNOW (12-02), GWRE, IOT and S (12-03) report; their quarters may
+  post days later. The LLM tone rejection count.
+- What mattered: reading the digest's swap line against the list after
+  round 15 rather than the configured one, and the bench depth check that
+  followed. What was noise: change activity (score 16, short interest 11,
+  rank 10).
 
 **What the digest carries as of 2026-08-16** (branch `rotation-evidence`,
 answering round-1 gaps 1 and 2 and preparing the refresh #3 decision):
