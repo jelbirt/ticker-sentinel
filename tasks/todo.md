@@ -15,7 +15,13 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- none open.
+- `claude/fix-fixed-asof-date-c331c0` (opened 2026-11-28, PR #57, worktree
+  `.claude/worktrees/fix-fixed-asof-date-c331c0`): since 2026-11-17 five tests
+  and the hand-run `--dry-run` read the real clock, and the fixture statements
+  (newest quarter 2026-04-30) passed the 200-day staleness limit, so nothing
+  scored. Fix: tests and the dry run score fixtures against a fixed as-of date
+  (2026-08-15); CI also runs weekly. `scripts/checks.sh` stays red on main
+  until this merges.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
