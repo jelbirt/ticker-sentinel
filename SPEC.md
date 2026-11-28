@@ -1394,7 +1394,7 @@ recorded 2026-11-14 with round 13):**
 - Replacement: ZETA is the highest-scoring eligible growth-tier bench name
   (fundamental 63.3, growth 41.0 percent, `r40_fcf` 54.6, `r40_trend`
   +0.073 live, flagged `dilution` and `passes_all_r40`). Round 14's
-  condition held: PR #54 merged on 2026-11-15, before the 11-17 run, and all
+  condition held: PR #54 merged on 2026-11-14, before the 11-17 run, and all
   five runs recorded history, so this window is ZETA's first full one on the
   bench. GWRE (46.2, growth 22.7) is the only other eligible growth-tier
   name that clears the tail, and scores lower. On the 11-21 scores ZETA
@@ -1408,9 +1408,9 @@ recorded 2026-11-14 with round 13):**
   leg. Its `r40_sbc_adj` was not checked (bench names are not in the daily
   raw file).
 - Boundary: the 11-17 boundary run carried no fundamental step; its only
-  changes were the round-14 roles (ZS to the bench, APPF in). No name
-  stepped inside the window either: PANW (reported 11-18) and ESTC (11-19)
-  had not posted by 11-21 (round 16 records both).
+  changes were the round-14 roles (ZS to the bench, APPF in, ZETA onto the
+  bench). No name stepped inside the window either: PANW (reported 11-18)
+  and ESTC (11-19) had not posted by 11-21 (round 16 records both).
 - Attribution: APPF's -26.9 (65.2 to 38.3, rank 5 to 6) in its first window
   on the watchlist is technical, with F flat at 55.5: T 79.7 to 12.5, most
   of it on the 11-18 run (T 79.7 to 19.7), the run that listed APPF in the
