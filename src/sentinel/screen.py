@@ -22,6 +22,7 @@ import logging
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -148,8 +149,12 @@ def screen_ticker(
     fetch_yfinance: FetchYf,
     baseline: Baseline | None,
     cfg: Config,
+    today: date | None = None,
 ) -> ScreenRow:
-    """Score one candidate in memory. Never raises: a failure is an error row."""
+    """Score one candidate in memory. Never raises: a failure is an error row.
+
+    `today` is the staleness reference date; None (the CLI) means the real
+    date. Tests pass a fixed one so their fixture statements never age out."""
     cached_df, meta = cache.load(ticker)
     if cached_df is None:
         try:
@@ -180,7 +185,7 @@ def screen_ticker(
     try:
         inputs = inputs_from_frame(ticker, frame, meta, notes)
         sc = apply_scores(
-            [compute_scorecard(inputs)],
+            [compute_scorecard(inputs, today=today)],
             fundamentals_weight=cfg.fundamentals_weight,
             technicals_weight=cfg.technicals_weight,
         )[0]
@@ -215,6 +220,7 @@ def run_screen(
     baseline: Baseline | None,
     fetch_facts: FetchFacts | None = None,
     fetch_yfinance: FetchYf | None = None,
+    today: date | None = None,
 ) -> list[ScreenRow]:
     if fetch_facts is None or fetch_yfinance is None:
         from sentinel.backfill import _default_fetchers
@@ -235,7 +241,9 @@ def run_screen(
     rows = []
     for ticker in tickers:
         log.info("screen: %s", ticker)
-        rows.append(screen_ticker(ticker, fetch_facts, fetch_yfinance, baseline, cfg))
+        rows.append(
+            screen_ticker(ticker, fetch_facts, fetch_yfinance, baseline, cfg, today=today)
+        )
     return rows
 
 

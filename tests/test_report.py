@@ -510,6 +510,59 @@ def test_dry_run_renders_change_sections_from_fixture_state(tmp_path):
     assert after == before
 
 
+def test_dry_run_is_pinned_to_the_fixture_as_of_date(tmp_path, monkeypatch):
+    """The dry run renders the same report on any day: it scores, diffs and
+    dates itself at the fixtures' fixed moment, never the real clock."""
+    import datetime as dt
+
+    from sentinel import run
+    from sentinel.config import load_config
+    from sentinel.data.fixtures import FIXTURE_AS_OF, FIXTURE_NOW
+    from sentinel.report.builder import local_timestamp
+
+    class Later(dt.date):   # a real date long after every fixture goes stale
+        @classmethod
+        def today(cls):
+            return cls(2030, 6, 15)
+
+    monkeypatch.setattr(run, "date", Later)
+    assert run.main(["--dry-run", "--no-email", "--out-dir", str(tmp_path)]) == 0
+    html = (tmp_path / "report.html").read_text()
+
+    # the header time comes from the fixed moment, in whatever display zone
+    # the committed config names (07:00 EDT for America/New_York)
+    stamp, _ = local_timestamp(FIXTURE_NOW, load_config().timezone)
+    assert f"{FIXTURE_AS_OF.isoformat()} · built {stamp} · dry run" in html
+    assert "2030" not in html
+    assert "What changed today" in html and "(vs 2026-08-04)" in html
+    with (tmp_path / "scores.csv").open() as fh:     # every fixture name scored
+        rows = list(csv.DictReader(fh))
+    assert {r["ticker"] for r in rows} == {"ALFA", "BRVO", "CHRL"}
+    assert all(r["score"] and r["stale"] == "False" for r in rows)
+    assert "Alfa Systems announces record quarter" in html    # news in window
+    assert "Charlie Retail cuts guidance again" in html
+
+
+def test_fixture_as_of_date_fits_the_fixtures():
+    """The fixed dry-run date must follow the newest committed prior run (or
+    there is no baseline to diff) and stay within the staleness limit of the
+    newest fixture statement (or nothing scores)."""
+    import json
+
+    from sentinel.data.fixtures import (
+        FIXTURE_AS_OF,
+        fixture_history_path,
+        load_fixture_bench_inputs,
+        load_fixture_inputs,
+    )
+    from sentinel.indicators.fundamentals import STALE_DAYS
+
+    runs = json.loads(fixture_history_path().read_text())["runs"]
+    assert max(r["date"] for r in runs) < FIXTURE_AS_OF.isoformat()
+    for inp in load_fixture_inputs() + load_fixture_bench_inputs():
+        assert (FIXTURE_AS_OF - inp.statement_date).days <= STALE_DAYS, inp.ticker
+
+
 def test_dry_run_shadow_scores_the_bench_without_ranking_it(tmp_path, capsys):
     from sentinel.run import main
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,15 @@ FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures"
 # Bench fixtures live in their own directory so load_fixture_inputs() (which
 # globs the top level) can never pull a bench name into the scored universe.
 BENCH_FIXTURES_DIR = FIXTURES_DIR / "bench"
+
+# The moment a dry run treats as now, so it renders the same report on any
+# day. It must stay after the newest prior run in state/run_history.json
+# (2026-08-04), so change detection has a baseline to diff against, and within
+# STALE_DAYS (200) of the newest fixture statement (2026-04-30), so every
+# fixture name still scores. tests/test_report.py pins both bounds. Real runs
+# and the bench screen keep the real clock.
+FIXTURE_NOW = datetime(2026, 8, 15, 11, 0, tzinfo=timezone.utc)
+FIXTURE_AS_OF: date = FIXTURE_NOW.date()
 
 
 def fixture_history_path() -> Path:
@@ -134,15 +144,13 @@ def fixture_signals() -> dict[str, "SignalSnapshot"]:
     }
 
 
-def fixture_news() -> tuple[list, dict[str, list]]:
+def fixture_news(now: datetime = FIXTURE_NOW) -> tuple[list, dict[str, list]]:
     """Deterministic news entries for --dry-run: (generic feed entries,
-    pre-attributed per-ticker entries) — same shapes collect_news() returns.
-    Timestamps are relative to now so the recency window always passes."""
-    from datetime import datetime, timedelta, timezone
-
+    pre-attributed per-ticker entries), the same shapes collect_news() returns.
+    Timestamps are a few hours before `now` (the dry run's fixed moment), so
+    they sit inside the recency window the digest applies at that moment."""
     from sentinel.news.feeds import NewsEntry
 
-    now = datetime.now(timezone.utc)
     generic = [
         NewsEntry(
             title="Alfa Systems announces record quarter",

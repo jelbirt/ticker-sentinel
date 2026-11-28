@@ -15,9 +15,14 @@ from sentinel.digest import MID_WINDOW
 from sentinel.report.changes import RunSnapshot, TickerSnapshot
 from sentinel.rotation import Entrant
 from sentinel.screen import Baseline, format_report, run_screen, screen_ticker
+from tests.conftest import FIXED_TODAY
 from tests.test_backfill import _fetchers, canonical, digest, seed_cache, series
 
 CFG = Config(universe=(), changes=ChangesCfg())
+# Every screen_ticker/run_screen call below passes today=FIXED_TODAY: the
+# frames' newest quarter is fixed (2026-04-30), so against the real clock the
+# 200-day staleness rule would eventually flag every candidate and nothing
+# would score.
 # a fast grower: revenue falls 20M a quarter going back, so TTM growth is ~40%
 FAST = dict(n=14, base=300_000_000.0, step=20_000_000.0)
 # a slow grower: 1M a quarter, about 1.4% growth
@@ -51,7 +56,7 @@ LOW_TAIL = {"A": 1.0, "B": 2.0, "C": 3.0, "D": 4.0, "E": 90.0}
 class TestScreenTicker:
     def test_verified_history_makes_the_name_live_and_writes_nothing(self, cache_root):
         facts, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-        row = screen_ticker("NEWCO", facts, yf, _baseline(LOW_TAIL), CFG)
+        row = screen_ticker("NEWCO", facts, yf, _baseline(LOW_TAIL), CFG, today=FIXED_TODAY)
         assert row.error is None
         assert row.history == "EDGAR verified, 14 quarters" and row.quarters == 14
         assert row.live and row.r40_trend is not None
@@ -60,7 +65,7 @@ class TestScreenTicker:
 
     def test_rejected_history_scores_on_yfinance_alone(self, cache_root):
         facts, yf = _fetchers(series(14, 999_000_000.0), yf_frame=_yf(FAST))
-        row = screen_ticker("BADCO", facts, yf, _baseline(LOW_TAIL), CFG)
+        row = screen_ticker("BADCO", facts, yf, _baseline(LOW_TAIL), CFG, today=FIXED_TODAY)
         assert row.history.startswith("yfinance only, 5 quarters (reject:")
         assert not row.live
 
@@ -68,12 +73,12 @@ class TestScreenTicker:
         def boom(ticker):
             raise RuntimeError("yahoo said no")
 
-        row = screen_ticker("GONE", lambda t: {}, boom, _baseline(LOW_TAIL), CFG)
+        row = screen_ticker("GONE", lambda t: {}, boom, _baseline(LOW_TAIL), CFG, today=FIXED_TODAY)
         assert row.error is not None and "yahoo said no" in row.error
 
     def test_on_entry_test_removes_the_outgoing_name(self, cache_root):
         facts, yf = _fetchers(_series(SLOW), yf_frame=_yf(SLOW))
-        row = screen_ticker("SLOWCO", facts, yf, _baseline(LOW_TAIL), CFG)
+        row = screen_ticker("SLOWCO", facts, yf, _baseline(LOW_TAIL), CFG, today=FIXED_TODAY)
         assert row.score is not None and row.score > 4.0
         assert row.clears is True          # B, C, D below once A leaves
         # the outgoing name A must not count: with it, A, B and C (three) sit
@@ -81,11 +86,11 @@ class TestScreenTicker:
         tight = {"A": 1.0, "B": 2.0, "C": 3.0, "D": 80.0, "E": 90.0}
         assert row.score < 80.0
         facts, yf = _fetchers(_series(SLOW), yf_frame=_yf(SLOW))
-        assert screen_ticker("SLOWCO", facts, yf, _baseline(tight), CFG).clears is False
+        assert screen_ticker("SLOWCO", facts, yf, _baseline(tight), CFG, today=FIXED_TODAY).clears is False
 
     def test_no_history_means_no_on_entry_verdict(self, cache_root):
         facts, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-        assert screen_ticker("NEWCO", facts, yf, None, CFG).clears is None
+        assert screen_ticker("NEWCO", facts, yf, None, CFG, today=FIXED_TODAY).clears is None
 
 
 class TestReport:
@@ -94,8 +99,8 @@ class TestReport:
         slow_f, slow_y = _fetchers(_series(SLOW), yf_frame=_yf(SLOW))
         base = _baseline(LOW_TAIL)
         return base, [
-            screen_ticker("FAST", fast_f, fast_y, base, CFG),
-            screen_ticker("SLOW", slow_f, slow_y, base, CFG),
+            screen_ticker("FAST", fast_f, fast_y, base, CFG, today=FIXED_TODAY),
+            screen_ticker("SLOW", slow_f, slow_y, base, CFG, today=FIXED_TODAY),
         ]
 
     def test_growth_candidate_is_the_pick_and_listed_first(self, cache_root):
@@ -126,7 +131,7 @@ class TestReport:
 
     def test_warm_up_candidates_never_become_the_pick(self, cache_root):
         facts, yf = _fetchers(series(14, 999_000_000.0), yf_frame=_yf(FAST))
-        row = screen_ticker("BADCO", facts, yf, _baseline(LOW_TAIL), CFG)
+        row = screen_ticker("BADCO", facts, yf, _baseline(LOW_TAIL), CFG, today=FIXED_TODAY)
         text = format_report([row], _baseline(LOW_TAIL), CFG)
         assert ("Rule pick over the current bench and the live candidates: none "
                 "of the eligible names clears the tail on entry.") in text
@@ -204,7 +209,7 @@ class TestReport:
 
         monkeypatch.setattr(screen, "apply_scores", flagged)
         facts, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-        row = screen_ticker("FAST", facts, yf, _baseline(LOW_TAIL), CFG)
+        row = screen_ticker("FAST", facts, yf, _baseline(LOW_TAIL), CFG, today=FIXED_TODAY)
         assert row.r40_trend is not None and row.live is False
 
     def test_report_is_plain_ascii_without_dashes(self, cache_root):
@@ -280,7 +285,7 @@ class TestDegrades:
 
         monkeypatch.setattr(backfill, "_default_fetchers", down)
         _, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-        rows = run_screen(["X"], CFG, None, fetch_yfinance=yf)
+        rows = run_screen(["X"], CFG, None, fetch_yfinance=yf, today=FIXED_TODAY)
         # the sweep finished and the row says why it is yfinance-only
         assert rows[0].error is None
         assert "yfinance only" in rows[0].history and "EDGAR unavailable" in rows[0].history
@@ -291,19 +296,19 @@ class TestDegrades:
 
         monkeypatch.setattr(screen, "backfill_ticker", boom)
         facts, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-        row = screen_ticker("X", facts, yf, None, CFG)
+        row = screen_ticker("X", facts, yf, None, CFG, today=FIXED_TODAY)
         assert row.error is None and "backfill failed (merge failed)" in row.history
 
     def test_no_history_says_why_there_is_no_pick(self, cache_root):
         facts, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-        text = format_report([screen_ticker("X", facts, yf, None, CFG)], None, CFG)
+        text = format_report([screen_ticker("X", facts, yf, None, CFG, today=FIXED_TODAY)], None, CFG)
         assert "Rule pick: n/a (no scored run to test against)." in text
         assert "Widen the pool" not in text
 
 
 def test_run_screen_uses_injected_fetchers(cache_root):
     facts, yf = _fetchers(_series(FAST), yf_frame=_yf(FAST))
-    rows = run_screen(["X", "Y"], CFG, None, facts, yf)
+    rows = run_screen(["X", "Y"], CFG, None, facts, yf, today=FIXED_TODAY)
     assert [r.ticker for r in rows] == ["X", "Y"]
 
 

@@ -8,7 +8,7 @@ import argparse
 import logging
 import os
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -180,16 +180,26 @@ def main(argv: list[str] | None = None) -> int:
         tech_only_tickers = [t.ticker for t in cfg.universe if not t.is_r40]
         bench_tickers = list(cfg.bench)
 
+    # The run's one date: staleness, change detection, the report header and
+    # the output directory all use it. A dry run is pinned to the fixtures'
+    # fixed moment so it renders the same report on any day; `now` stays None
+    # for real runs, which keep the real clock everywhere.
+    today = date.today()
+    now: datetime | None = None
+
     # --- data: fundamentals + prices -------------------------------------------------
     bench_inputs: list[FundamentalInputs] = []
     if args.dry_run:
         from sentinel.data.fixtures import (
+            FIXTURE_AS_OF,
+            FIXTURE_NOW,
             fixture_signals,
             load_fixture_bench_inputs,
             load_fixture_inputs,
             synthetic_prices,
         )
 
+        today, now = FIXTURE_AS_OF, FIXTURE_NOW
         inputs_list = load_fixture_inputs()
         close, volume = synthetic_prices()
         signals = fixture_signals()
@@ -238,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.dry_run:
         # dry-run fixtures are frozen at a fixed date and would always look
         # stale; the run already discloses that it is running on fixtures
-        stale_session = _stale_session_note(bench_close, date.today())
+        stale_session = _stale_session_note(bench_close, today)
         if stale_session:
             notes.append(stale_session)
 
@@ -257,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # --- score ------------------------------------------------------------------------
     scorecards = apply_scores(
-        [compute_scorecard(inp) for inp in inputs_list],
+        [compute_scorecard(inp, today=today) for inp in inputs_list],
         technicals,
         cfg.fundamentals_weight,
         cfg.technicals_weight,
@@ -285,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
             }
             bench_stale = _reprice_market_cap(bench_inputs, close)
             bench_cards = apply_scores(
-                [compute_scorecard(inp) for inp in bench_inputs],
+                [compute_scorecard(inp, today=today) for inp in bench_inputs],
                 bench_tech,
                 cfg.fundamentals_weight,
                 cfg.technicals_weight,
@@ -300,7 +310,6 @@ def main(argv: list[str] | None = None) -> int:
             bench_cards = []
 
     # --- day-over-day change detection vs committed run history ----------------------
-    today = date.today()
     change_set = None
     det_rows = []
     week_span = 0
@@ -388,9 +397,9 @@ def main(argv: list[str] | None = None) -> int:
         name_map = {sc.ticker: sc.company_name for sc in scorecards}
         style = cfg.news.style
         if args.dry_run:
-            from sentinel.data.fixtures import fixture_news
+            from sentinel.data.fixtures import FIXTURE_NOW, fixture_news
 
-            generic, per_ticker = fixture_news()
+            generic, per_ticker = fixture_news(FIXTURE_NOW)
             if style in LLM_STYLES:  # dry run means offline — no claude subprocess
                 notes.append("dry run: LLM news style skipped; rendering headlines instead")
                 style = "headlines"
@@ -403,6 +412,7 @@ def main(argv: list[str] | None = None) -> int:
             generic,
             per_ticker,
             name_map,
+            now=now,
             max_age_hours=cfg.news.max_age_hours,
             max_per_ticker=cfg.news.max_per_ticker,
         )
@@ -454,6 +464,7 @@ def main(argv: list[str] | None = None) -> int:
         deterioration=det_rows,
         week_span=week_span,
         bench=bench_cards,
+        now=now,
     )
     context["deep"] = args.deep
 
@@ -505,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
 
         sent, status = send_report(
             html_email,
-            subject=f"Ticker Sentinel · {date.today().isoformat()}",
+            subject=f"Ticker Sentinel · {today.isoformat()}",
             images={f"spark_{t}": png for t, png in sparks.items()},
         )
         if not sent:
