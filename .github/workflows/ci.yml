@@ -3,6 +3,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly as well, so the suite runs even in weeks with no PR or code push:
+  # a test that starts failing only because the calendar moved turns red
+  # within a week instead of surfacing on the next PR. Sunday, clear of the
+  # daily report (Tue to Sat). Scheduled runs use the default branch.
+  schedule:
+    - cron: "17 6 * * 0"
 permissions:
   contents: read
 jobs:
