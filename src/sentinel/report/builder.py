@@ -117,11 +117,13 @@ def local_timestamp(now: datetime, tz_name: str) -> tuple[str, str | None]:
 
     `report.timezone` moves this string and nothing else. The run date written
     to run_history.json, the reports/YYYY-MM-DD directory and every
-    change-detection date come from the run's own `date.today()`, so a config
-    change can never shift which day a run belongs to. The zone label is part
-    of the string precisely because the two can disagree: the runner is on UTC
-    and a pre-market ET report is written by a job that started the same calendar day
-    in UTC, but nothing guarantees that for an ad hoc run near midnight.
+    change-detection date come from the one `today` that run.main reads at
+    startup (`date.today()` on a real run, the fixed FIXTURE_AS_OF on a dry
+    run), so a config change can never shift which day a run belongs to. The
+    zone label is part of the string precisely because the two can disagree:
+    the runner is on UTC and a pre-market ET report is written by a job that
+    started the same calendar day in UTC, but nothing guarantees that for an
+    ad hoc run near midnight.
 
     Returns (stamp, note). `note` is a data note when the zone could not be
     loaded, in which case the stamp falls back to UTC (what the report showed
