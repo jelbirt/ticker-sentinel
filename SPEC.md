@@ -1450,9 +1450,13 @@ recorded 2026-11-14 with round 13):**
   as the rule's pick, because it compares against the configured list, which
   still carried OKTA in the universe and ZETA on the bench. With round 15
   applied first, OKTA has left, so RBRK is the only qualifier. Checked with
-  an offline digest replay on the round-15 config (`python -m
-  sentinel.digest --date 2026-11-28`): "RBRK qualifies", and "The rule would
-  promote GWRE".
+  an offline digest replay against the history as of the 11-28 run and a
+  config with round 15 applied (OKTA out of the universe, ZETA in, bench
+  WDAY, ZM, S, GWRE, ESTC, ZS, OKTA): `python -m sentinel.digest --config
+  <that config> --history <copy of run_history.json at the 11-28 run>`
+  reports "RBRK qualifies", and "The rule would promote GWRE". The digest
+  always reads the last `week_window_runs` runs of the history it is given;
+  `--date` only sets the generated label.
 - Level table: RBRK (27.3, `r40_fcf` 61.0, `r40_sbc_adj` 38.8, 3rd
   consecutive bottom-3 window, windows 14 to 16) qualifies, carrying
   dilution, both SBC tiers and the lowest `r40_trend` in the universe
@@ -1496,8 +1500,9 @@ recorded 2026-11-14 with round 13):**
 - Bench and refresh: after this swap the bench is WDAY 24.1, ZM 33.8, S
   0.0, ESTC 18.6, ZS 16.7, OKTA 23.1 and RBRK 27.3 on the fundamental leg.
   Tested against the next outgoing name (GTLB, the lowest score), 0 eligible
-  bench names clear the tail (offline digest replay on the round-16
-  config), so the bench refresh step applies (SPEC 7.0). The
+  bench names clear the tail (the same replay with round 16 also applied:
+  RBRK out, GWRE in, bench WDAY, ZM, S, ESTC, ZS, OKTA, RBRK), so the bench
+  refresh step applies (SPEC 7.0). The
   `python -m sentinel.screen` run on 2026-11-28, against the 11-28 run,
   picks KVYO: fundamental 35.8, growth 27.0 percent, `r40_fcf` 41.6,
   `r40_trend` -0.047 live, no flags, EDGAR history verified to 16 quarters.
