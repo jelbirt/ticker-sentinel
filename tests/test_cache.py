@@ -1,6 +1,8 @@
 """Cache bounding: quarter cap on merge, pruning of departed tickers."""
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
+
 import pandas as pd
 from pytest import approx
 
@@ -216,8 +218,9 @@ class TestEarningsRefetchWindow:
             assert not earnings_refetch_due(raw, date(2026, 10, 20))
 
     def _seed(self, tmp_path, monkeypatch, next_earnings):
-        from datetime import datetime, timezone
-
+        # fetched_at here, and the report date in the window test below, use
+        # the module-level date/datetime, so the tests and the code under test
+        # always read the same clock, even a faked one
         from sentinel.data import fundamentals as fnd
         from tests.conftest import make_canonical
 
@@ -246,8 +249,6 @@ class TestEarningsRefetchWindow:
         assert inputs.shares_outstanding == 1234.0
 
     def test_report_date_inside_window_still_refetches(self, tmp_path, monkeypatch):
-        from datetime import date
-
         fnd, calls = self._seed(tmp_path, monkeypatch, date.today().isoformat())
         fnd.get_fundamentals("X")
         assert calls == ["X"]
