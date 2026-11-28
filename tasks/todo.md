@@ -15,7 +15,14 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- none open.
+- `claude/rotation-rounds-15-16-994aaa` (opened 2026-11-28, PR #58, worktree
+  `.claude/worktrees/rotation-rounds-15-16-994aaa`): refreshes #15 and #16
+  (issues #55, #56). Round 15 swaps OKTA out for ZETA; round 16, read against
+  the list after round 15, swaps RBRK out for GWRE; KVYO joins the bench.
+  Touches `SPEC.md` and `config/watchlist.yaml` only.
+- Owner gate after merge: one `python -m sentinel.backfill --apply --tickers
+  KVYO` on main (bot pen), landed as its own commit, before the 12-05 run so
+  KVYO is eligible for round 17.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
