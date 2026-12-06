@@ -15,7 +15,11 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- none open.
+- `rotation-round-17` (opened 2026-12-06, PR #61, worktree
+  `../ticker-sentinel.rotation-round-17`): refresh #17 (issue #59). No
+  changes: GTLB qualifies at 3 of 3 but no eligible bench name clears; KVYO
+  would clear by 0.14 and is eligible from round 18. Touches `SPEC.md` only.
+- Owner gate after merge: none (no backfill apply).
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
