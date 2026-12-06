@@ -73,16 +73,17 @@ Bench refresh: add the name to `bench:`, remove it from `screen.candidates`
 
 ## 3. Commit messages
 
-Subject, blank line, body (the guard parses a missing blank line badly).
+Subject, blank line, body. Git reads everything up to the first blank line
+as the subject, so the body needs that blank line to stay out of it.
 
 - Round branch, record only: `spec: record watchlist refresh round N ({outcome})`,
   for example `spec: record watchlist refresh round 14 (swap ZS for APPF under the amended rule)`.
   A round that also edits config: `rotation round N: swap X for Y` (add `; bench Z`
   for a bench refresh), like `rotation rounds 15 and 16: swap OKTA for ZETA, then RBRK for GWRE; bench KVYO`.
 - Review fixes: a follow-up commit, never an amend: `rotation round N: review fixes ({what})`.
-- Registry open (main, `ALLOW_MAIN_COMMIT=1`): `registry: open rotation-round-N (PR #M)`.
+- Registry open (main, `ALLOW_MAIN_COMMIT=1`): `registry: open {BR} (PR #M)`.
 - Registry close (main, `ALLOW_MAIN_COMMIT=1`):
-  `registry: close rotation-round-N (PR #M), watch items for refresh #N+1`,
+  `registry: close {BR} (PR #M), watch items for refresh #N+1`,
   adding `, Z apply {sha}` when an apply landed.
 - Backfill apply (main, owner-approved, `ALLOW_MAIN_COMMIT=1`):
   `cache: EDGAR backfill apply after PR #M (Z bench seed, A to B quarters)`.
@@ -160,8 +161,8 @@ Open, under `## Active workstreams`, in the same direct-to-main commit as
 nothing else:
 
 ```
-- `rotation-round-N` (opened YYYY-MM-DD, PR #M, worktree
-  `../ticker-sentinel.rotation-round-N`): refresh #N (issue #I). {Outcome in
+- `{BR}` (opened YYYY-MM-DD, PR #M, worktree
+  `../ticker-sentinel.{BR}`): refresh #N (issue #I). {Outcome in
   one sentence.} Touches {files} only.
 - Owner gate after merge: {apply command, or none}.
 ```

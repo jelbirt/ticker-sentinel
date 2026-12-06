@@ -18,12 +18,26 @@ Output shapes (SPEC record, config comments, commit subjects, PR body, issue
 comment, registry entries) are in
 [references/templates.md](references/templates.md). Read it before Phase 4.
 
+Placeholders used below, fixed once in Phase 0:
+
+| | Meaning |
+| --- | --- |
+| `{N}` | refresh number, which is also the round number |
+| `{I}` | the refresh issue number |
+| `{MAIN}` | absolute path of the main checkout (`git rev-parse --show-toplevel` there) |
+| `{R}` | `{MAIN}/reports/refresh-{N}`, the evidence folder (gitignored) |
+| `{BR}` | the round branch: `rotation-round-{N}`, or `rotation-rounds-{A}-{B}` when rounds are stacked |
+| `{WT}` | its worktree, `{MAIN}/../ticker-sentinel.{BR}` (what `scripts/new-worktree.sh` creates) |
+| `{M}` | the round PR number, once it exists |
+
 ## Ground rules (learned the hard way; they override speed)
 
 1. **Nothing changes until the owner decides.** Phases 0 to 3 are read-only:
    no branch, no edit, no fix, no new session or task card. A bug found on
    the way is reported with evidence and a recommendation; fixing it is a
-   separate owner decision, asked for in Phase 3.
+   separate owner decision, asked for in Phase 3. Once the owner decides,
+   Phase 4 runs through the PR and the registry open without stopping again;
+   it asks before posting the issue comment and before the backfill apply.
 2. **Short and calm.** The owner wants where things stand, what the rule
    says, and what you recommend, in that order, in a message that fits on a
    screen. No alarmist framing ("the method is broken"). A surprising number
@@ -65,8 +79,21 @@ gh issue list --label watchlist-refresh --state open --json number,title,created
 
 - `$ARGUMENTS` names an issue: use it.
 - One open: that is the round.
-- None open: check `gh run list --workflow weekly-refresh.yml --limit 3`;
-  either the digest failed (report it) or there is nothing to do.
+- None open: find out which of three cases it is. The weekly-refresh
+  workflow runs after every daily run but builds a digest only for the
+  scheduled daily run that finishes on a Saturday (UTC).
+  1. The digest ran and failed: a failed `weekly-refresh` run around the
+     last Saturday (`gh run list --workflow weekly-refresh.yml --limit 8`).
+     Report it with its log.
+  2. The digest never ran: the last Saturday's scheduled daily run is
+     missing, or finished after midnight UTC (starts drift hours late), so
+     no `digest-*` artifact exists for this week (`gh` fills in
+     `{owner}/{repo}` itself)
+     (`gh api "repos/{owner}/{repo}/actions/artifacts?per_page=10" --jq '.artifacts[] | select(.name|startswith("digest-")) | "\(.name) \(.created_at)"'`).
+     `weekly-refresh.yml` documents this gap. Tell the owner and recommend
+     dispatching it by hand (`gh workflow run weekly-refresh.yml`, a write:
+     ask first).
+  3. The last issue is closed and its round recorded in SPEC: nothing to do.
 - Several open (missed weeks): work them together on one branch, oldest
   first, each round read against the list after the previous one (rounds
   12 and 13, 15 and 16 did this).
@@ -112,48 +139,56 @@ Report each item as fine or not, one line each.
 
 ## Phase 2: Evidence (read-only)
 
-Downloads go to `reports/refresh-{N}/` in the main checkout (gitignored).
+Run Phase 2 from the main checkout. Downloads go to `{R}` (gitignored).
 
-1. **Independent window table** from the committed history:
+1. **Window table** from the committed history and config:
 
    ```bash
    .venv/bin/python .claude/skills/weekly-refresh/scripts/evidence.py history
    ```
 
-   It prints the window's runs, the bottom 3 at each of the last 3 window
-   ends, a per-name table (window-end scores, streak, liveness, growth,
-   `r40_fcf`, `r40_trend`, decay-gate hits, composite first to last, flags),
-   every fundamental step on the boundary run and inside the window,
-   composite movers split into F and T legs, and the bench with its
-   shadow-scoring streak and the on-entry test. Compare it with the issue's
-   level table and swap check. Where they disagree, find out why (a role
-   change mid-window, a missed run, a needed replay) before trusting either.
-   `--outgoing X` reruns the on-entry test against a different outgoing name.
+   It calls the digest's own rule functions (`src/sentinel/digest.py`,
+   `rotation.py`), so its verdicts are the digest's, and
+   `tests/test_weekly_refresh_evidence.py` holds it to that. What it adds is
+   the detail around them: the window's runs, the bottom 3 at each of the
+   last 3 window ends, a per-name table (window-end scores, streak, liveness,
+   growth, `r40_fcf`, `r40_trend`, decay-gate hits, composite first to last,
+   flags), configured names the latest run did not score, every fundamental
+   step on the boundary run and inside the window, composite movers split
+   into F and T legs, and the bench with its shadow-scoring spell, the
+   on-entry test and each name's eligibility. `--outgoing X` reruns the
+   on-entry test against a different outgoing name; `--config` and
+   `--history` take the replay copies from step 6. If it disagrees with the
+   issue, the cause is the inputs (a role change since the digest ran, a
+   newer run in the history), so settle that before quoting either.
 
-2. **The digest's JSON** (machine-readable form of the issue):
+2. **The digest's JSON** (machine-readable form of the issue), by artifact
+   name, since most weekly-refresh runs (every non-Saturday one) carry none:
 
    ```bash
-   gh run list --workflow weekly-refresh.yml --limit 1 --json databaseId
-   gh run download {id} -D reports/refresh-{N}/digest
+   gh run download -n digest-{N} -D {R}/digest
    ```
 
-3. **Daily artifacts and logs** for every run in the window (pick K so all of
-   them are covered; the artifact folder `report/{date}/` maps id to date):
+3. **Daily artifacts and logs** for every scheduled run in the window (pick K
+   so all of them are covered; the artifact folder `report/{date}/` maps id
+   to date). Dispatched runs are left out: they never write history.
 
    ```bash
-   mkdir -p reports/refresh-{N}
-   for id in $(gh run list --workflow daily-report.yml --limit {K} --json databaseId --jq '.[].databaseId'); do
-     gh run download "$id" -D "reports/refresh-{N}/$id" >/dev/null 2>&1 || echo "no artifact $id"
+   mkdir -p {R}
+   for id in $(gh run list --workflow daily-report.yml --event schedule --limit {K} --json databaseId --jq '.[].databaseId'); do
+     gh run download "$id" -D "{R}/$id" >/dev/null 2>&1 || echo "no artifact $id"
      L=$(gh run view "$id" --log 2>/dev/null)
      echo "$id calls=$(grep -c 'claude responded' <<<"$L") rejected=$(grep -c 'narrative rejected' <<<"$L")"
      grep 'narrative rejected' <<<"$L" | sed -E 's/.*(news tone.*)/   \1/'
      grep 'incomplete at the source' <<<"$L" | sed -E 's/.*(WARNING|INFO)/   \1/' | cut -c1-200
    done
-   .venv/bin/python .claude/skills/weekly-refresh/scripts/evidence.py watch reports/refresh-{N}
+   .venv/bin/python .claude/skills/weekly-refresh/scripts/evidence.py watch {R}
    ```
 
-   That gives the Deterioration watch listings per run, the LLM tone count
-   (rejections in calls), and statements the source posted incomplete.
+   That gives the Deterioration watch listings per run (a report with no
+   section listed nothing: the section only renders when a name is listed),
+   the LLM tone count (rejections in calls), and statements the source
+   posted incomplete.
 
 4. **Earnings and posting lag.** For names that reported in the window (last
    round's watch items list them), `data/cache/{T}.meta.json` has
@@ -175,17 +210,18 @@ Downloads go to `reports/refresh-{N}/` in the main checkout (gitignored).
    config before committing it). Nothing is written to the repo:
 
    ```bash
-   cp data/cache/run_history.json reports/refresh-{N}/history.json
-   cp config/watchlist.yaml reports/refresh-{N}/after.yaml   # edit roles in the copy
-   .venv/bin/python -m sentinel.digest --config reports/refresh-{N}/after.yaml \
-     --history reports/refresh-{N}/history.json --date YYYY-MM-DD
+   cp data/cache/run_history.json {R}/history.json
+   cp config/watchlist.yaml {R}/after.yaml   # edit roles in the copy
+   .venv/bin/python -m sentinel.digest --config {R}/after.yaml \
+     --history {R}/history.json --refresh-number {N} --date YYYY-MM-DD
    ```
 
    The digest always reads the last `week_window_runs` runs of the history it
-   is given; `--date` only sets the label. For an older round, take the
-   history as of that round's last run:
+   is given; `--date` only sets the label, and `--refresh-number` the
+   heading (it defaults to 1). For an older round, take the history as of
+   that round's last run:
    `git log --oneline -- data/cache/run_history.json`, then
-   `git show {sha}:data/cache/run_history.json > reports/refresh-{N}/history-{date}.json`.
+   `git show {sha}:data/cache/run_history.json > {R}/history-{date}.json`.
 
 7. **Bench screen**, only when the rule calls for a bench refresh (no
    eligible bench name clears the tail and none is waiting out its first
@@ -235,9 +271,10 @@ own PR, note it in the record, or leave it). **Stop until answered.**
 
 ## Phase 4: Land the round (after the decision)
 
-1. **Worktree:** `scripts/new-worktree.sh rotation-round-{N}` (stacked:
-   `rotation-rounds-{A}-{B}`). Work in `../ticker-sentinel.rotation-round-{N}`
-   with its own `.venv` (the script builds it).
+Steps 1 to 8 run without further stops; step 9 asks.
+
+1. **Worktree:** from `{MAIN}`, `scripts/new-worktree.sh {BR}`. Work in
+   `{WT}` with its own `.venv` (the script builds it).
 2. **Edits**, per the templates: the SPEC.md round record after the previous
    one, the rubric header bumped to this round, a rubric line only if the
    round taught something general; `config/watchlist.yaml` only when roles
@@ -253,8 +290,8 @@ own PR, note it in the record, or leave it). **Stop until answered.**
    Commit: subject, blank line, body, no trailer.
 6. **Review pass, once, before pushing.** Dispatch the `code-reviewer` agent
    with `model: opus` as an independent fact-checker. Its brief names: the
-   branch diff (`git diff main...rotation-round-{N}`), every evidence source
-   and its path (`data/cache/run_history.json`, `reports/refresh-{N}/`, the
+   branch diff (`git diff main...{BR}`), every evidence source and its
+   absolute path (`{MAIN}/data/cache/run_history.json`, `{R}`, the
    digest JSON, the issue number), the rule text (SPEC 7.0.1 working rubric),
    and the job: check every figure and every rule application in the diff
    against those sources, and report each mismatch with file and line. The
@@ -262,31 +299,46 @@ own PR, note it in the record, or leave it). **Stop until answered.**
    `data/cache/` must be untouched. Fix confirmed findings in a follow-up
    commit (never an amend), rerun the green bar, and note any finding judged
    not worth fixing, with the reason, in the PR's Mechanics.
-7. **PR:** `git push -u origin rotation-round-{N}`, then
-   `gh pr create --base main --head rotation-round-{N} --title "..." --body-file reports/refresh-{N}/pr.md`
-   from the template, with `Closes #{I}`.
-8. **Registry open**, in the main checkout: add the entry under
-   `## Active workstreams` in `tasks/todo.md`, run `scripts/checks.sh`, then
-   `ALLOW_MAIN_COMMIT=1 git commit -m "registry: open rotation-round-{N} (PR #{M})"`.
-   `git pull --rebase origin main` (bot commits), then `git push origin main`.
-9. **Issue comment:** draft it from the template into
-   `reports/refresh-{N}/comment.md`, dash-check it, show it to the owner, and
-   post it only on their OK: `gh issue comment {I} --body-file reports/refresh-{N}/comment.md`.
+7. **PR:** write the body from the template to `{R}/pr.md` (with
+   `Closes #{I}`, one line per issue when stacked) and dash-check it. From
+   `{WT}`: `git push -u origin {BR}`, then
+   `gh pr create --base main --head {BR} --title "..." --body-file {R}/pr.md`.
+8. **Registry open**, in `{MAIN}`: `git pull --ff-only` (bot commits), add
+   the entry under `## Active workstreams` in `tasks/todo.md`, then
+
+   ```bash
+   scripts/checks.sh
+   git add tasks/todo.md
+   ALLOW_MAIN_COMMIT=1 git commit -m "registry: open {BR} (PR #{M})"
+   git pull --rebase origin main && git push origin main
+   ```
+
+9. **Issue comment:** draft it from the template into `{R}/comment.md`,
+   dash-check it, show it to the owner, and post it only on their OK:
+   `gh issue comment {I} --body-file {R}/comment.md`.
 10. **Stop.** The owner reviews and merges the PR. Never merge it.
 
 ## Phase 5: After the owner says it merged
 
-1. Main checkout: `git pull --ff-only`.
-2. **Backfill apply**, only if the PR named one, and only after asking: run
-   it right after a pull and well clear of the daily run (05:23 UTC plus
-   drift), since the bot holds the `data/cache/` pen.
+1. In `{MAIN}`: `git pull --ff-only`, and confirm the PR shows merged
+   (`gh pr view {M} --json state,mergeCommit`).
+2. **Backfill apply**, only if the PR named one, and only after asking. The
+   skill runs it on the owner's OK, right after a pull and well clear of the
+   daily run (05:23 UTC plus drift), since the bot holds the `data/cache/`
+   pen.
 
    ```bash
    .venv/bin/python -m sentinel.backfill --apply --tickers {Z}
-   git status --short    # only data/cache/{Z}.* may change
+   git status --short    # only data/cache/{Z}.parquet and {Z}.meta.json may change
    scripts/checks.sh
-   ALLOW_MAIN_COMMIT=1 git commit -m "cache: EDGAR backfill apply after PR #{M} ({Z} bench seed, A to B quarters)"
-   git push origin main
+   git add data/cache/{Z}.parquet data/cache/{Z}.meta.json
+   ALLOW_MAIN_COMMIT=1 git commit -F - <<'EOF'
+   cache: EDGAR backfill apply after PR #{M} ({Z} bench seed, A to B quarters)
+
+   {the apply command, its ACCEPT line and overlap counts, and which run
+   first scores the name from the deeper cache}
+   EOF
+   git pull --rebase origin main && git push origin main
    ```
 
    Liveness is read from the latest snapshot, so the apply has to land before
@@ -294,13 +346,18 @@ own PR, note it in the record, or leave it). **Stop until answered.**
 3. **Registry close:** move the entry to `## Done` in the past tense (merged
    as PR #M, worktree torn down, apply sha), set Active back to
    `- none open.` when empty, and rewrite the round summary and standing watch
-   items under `## Next gates (owner)` for round N+1. Checks green,
-   `ALLOW_MAIN_COMMIT=1 git commit -m "registry: close rotation-round-{N} (PR #{M}), watch items for refresh #{N+1}"`,
-   push.
+   items under `## Next gates (owner)` for round N+1. Then
+
+   ```bash
+   scripts/checks.sh
+   git add tasks/todo.md
+   ALLOW_MAIN_COMMIT=1 git commit -m "registry: close {BR} (PR #{M}), watch items for refresh #{N+1}"
+   git pull --rebase origin main && git push origin main
+   ```
+
 4. Confirm the issue closed (`gh issue view {I} --json state`); if the PR
    body missed `Closes`, close it with a one-line comment pointing at the PR.
-5. `scripts/rm-worktree.sh rotation-round-{N}` from the main checkout, then
-   `git fetch --prune`.
+5. From `{MAIN}`: `scripts/rm-worktree.sh {BR}`, then `git fetch --prune`.
 
 ## Where things are
 
@@ -309,6 +366,7 @@ own PR, note it in the record, or leave it). **Stop until answered.**
 | Run history (25 runs kept) | `data/cache/run_history.json`: per run `date`, `run_type`, `method`, `tickers` and `bench`, each name with `score` (fundamental), `composite`, `technical_score`, `r40_fcf`, `r40_trend`, `growth`, `flags`, `rank`, `trend_state`, `death_cross` |
 | Per-name cache | `data/cache/{T}.parquet` (quarters), `{T}.meta.json` (`next_earnings`, `fetched_at`, `source`) |
 | Digest, rules, screen, backfill | `src/sentinel/digest.py`, `rotation.py`, `screen.py`, `backfill.py` |
+| Evidence helper | `.claude/skills/weekly-refresh/scripts/evidence.py`, tested by `tests/test_weekly_refresh_evidence.py` (part of `scripts/checks.sh`) |
 | Daily run | `.github/workflows/daily-report.yml`, cron Tue to Sat 05:23 UTC; artifact `report` with `report/{date}/report.html`, `scores.csv`, `raw.json` |
 | Weekly digest | `.github/workflows/weekly-refresh.yml`, after the Saturday daily run; artifact `digest-{N}` (`digest.json`, `digest.md`); opens the issue |
 | Process and rubric | `SPEC.md` 7.0 and 7.0.1 (rubric, then one record per round) |
