@@ -15,7 +15,14 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- none open.
+- `weekly-refresh-skill` (opened 2026-12-06, PR #60, worktree
+  `../ticker-sentinel.weekly-refresh-skill`): adds the `weekly-refresh` skill
+  (`.claude/skills/weekly-refresh/`) so a new session can work the Saturday
+  refresh issue end to end, plus `tests/test_weekly_refresh_evidence.py` for
+  its read-only evidence helper. Touches `.claude/skills/weekly-refresh/` and
+  that test file only; no product code, config or `data/cache/`.
+- Owner gate: none after merge. Refresh #17 (issue #59) is still open and is
+  the first round to run through the skill once it merges.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
