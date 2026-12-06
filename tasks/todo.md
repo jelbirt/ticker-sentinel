@@ -15,11 +15,7 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- `rotation-round-17` (opened 2026-12-06, PR #61, worktree
-  `../ticker-sentinel.rotation-round-17`): refresh #17 (issue #59). No
-  changes: GTLB qualifies at 3 of 3 but no eligible bench name clears; KVYO
-  would clear by 0.14 and is eligible from round 18. Touches `SPEC.md` only.
-- Owner gate after merge: none (no backfill apply).
+- none open.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
@@ -36,6 +32,12 @@ made every second merge conflict here.
   relation instead.
 
 ## Done
+- `rotation-round-17` (2026-12-06, merged as PR #61, worktree torn down):
+  refresh #17 (issue #59), the first round worked through the
+  `weekly-refresh` skill. No changes: GTLB qualified at 3 of 3, but no
+  eligible bench name cleared; KVYO would clear by 0.14 and was still in its
+  first window on the bench. SNOW's count follows the digest (owner
+  decision, 2026-12-06): 1 of 3. No backfill apply.
 - `weekly-refresh-skill` (2026-12-06, merged as PR #60, worktree torn
   down; no issue): adds the `weekly-refresh` skill
   (`.claude/skills/weekly-refresh/`), which works the Saturday refresh issue
@@ -377,8 +379,16 @@ made every second merge conflict here.
   (041030e). Rounds 15 and 16 (issues #55 and #56,
   recorded together 2026-11-28, PR #58) made two swaps, one per round: OKTA
   out for ZETA, then RBRK out for GWRE; KVYO joined the bench (apply
-  `ce97220`). Standing watch items for refresh #17 (Sat 2026-12-05): GTLB
-  reads 3 of 3 if it is still in the bottom 3 on 12-05, and KVYO is the only
-  bench name that clears the tail behind it (by 0.14 points).
+  `ce97220`). Round 17 (issue #59, 2026-12-06, PR #61) made no changes: GTLB
+  qualified at 3 of 3, but KVYO, the only bench name that clears behind it,
+  was still in its first window. Standing watch items for refresh #18 (Sat
+  2026-12-12): KVYO's first full window and whether it still clears behind
+  GTLB; the October quarters, which can first step on the weekly refetch
+  (GTLB, SNOW, OKTA, MDB, ADSK, WDAY and ZM inside round 18's window; GWRE,
+  IOT and S on 12-12 only if that run starts after 14:31 UTC, otherwise
+  round 19), where a GTLB step can end its streak and a SNOW or IOT step
+  moves KVYO's 0.14 margin; SNOW and IOT reach 2 of 3 if they stay in the
+  bottom 3 (SNOW counted as the digest counts); the LLM tone rejection
+  count.
 - (done) First scheduled run after merge created `data/cache/run_history.json`
   on 2026-08-07; change detection live since 2026-08-08.
