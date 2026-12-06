@@ -1545,9 +1545,10 @@ recorded 2026-11-14 with round 13):**
   bench name clears the tail; KVYO would clear and is still in its first
   window on the bench, so the rule rechecks next round before refreshing
   the bench (SPEC 7.0). Every daily-report and weekly-refresh run in the
-  window succeeded. The week has 4 scheduled runs, not 5: the first was
-  created at 23:59 UTC on 12-01, so the history dates it 12-02, and no other
-  run carries a Tuesday date. The 5-run window therefore reaches back to
+  window succeeded. The week has 4 scheduled runs for its 5 cron slots: the
+  first started at 23:59 UTC on 12-01, so the history dates it 12-02, and the
+  next did not start until 05:15 UTC on 12-03, so no run carries a Tuesday
+  date. The 5-run window therefore reaches back to
   11-28, and the two earlier window ends the digest reads move with it, to
   11-27 and 11-20 (`_window_ends`); GTLB holds a bottom slot at those ends
   and at the round records' 11-21 and 11-28 alike.
@@ -1557,7 +1558,10 @@ recorded 2026-11-14 with round 13):**
   both SBC tiers, `r40_trend` 0.078) and IOT (35.0, 43.3 and 25.4, the first
   SBC tier, 0.011) are at 1 of 3: the digest reads each earlier window end
   against the names scored then, when OKTA and RBRK still held two bottom
-  slots (round 16 read SNOW 3rd on 11-28 against the list after round 15).
+  slots. Round 16 read SNOW 3rd on 11-28 against the list after round 15;
+  this record adopts the digest's count (owner decision, 2026-12-06), so a
+  name does not start a streak because weaker names were swapped out, and
+  SNOW cannot qualify before round 19.
   Bottom 3 on 12-05: GTLB 30.7, SNOW 33.3, IOT 35.0.
 - Replacement: none. With GTLB out, the bottom 3 would be SNOW 33.3, IOT
   35.0 and HUBS 35.7, so the tail is 35.7. KVYO (35.8, growth 27.0
@@ -1572,13 +1576,21 @@ recorded 2026-11-14 with round 13):**
   `python -m sentinel.screen` was not run.
 - Boundary: no fundamental step on the 11-28 boundary run or inside the
   window, on the watchlist or the bench. GTLB, OKTA and MDB (12-01), SNOW
-  (12-02), GWRE, IOT and S (12-03) reported, and each cached
-  `next_earnings` rolled into 2027 on the first fetch after the report
-  (12-03 for GTLB, OKTA and MDB, 12-04 for SNOW, 12-05 for GWRE, IOT and S)
-  with the 2026-07-31 quarter still newest in the parquet. By the round-13
-  line, expect each step about a week after that fetch, inside round 18's
-  window. ADSK and, on the bench, WDAY rolled on 11-25 and ZM on 12-02, also
-  with 07-31 still newest at their last fetch (12-03, 12-03 and 12-02).
+  (12-02), GWRE, IOT and S (12-03) reported. Each cached `next_earnings`
+  still carried the report date on the first fetch after it and rolled into
+  2027 on the second (12-03 for GTLB, OKTA and MDB, 12-04 for SNOW, 12-05
+  for GWRE, IOT and S), with the 2026-07-31 quarter still newest in the
+  parquet. Once the date rolls, the daily earnings refetch stops
+  (`earnings_refetch_due`) and the 7-day cache age governs, so the earliest
+  a name's October quarter can step is its next fetch, 7 days after the last
+  one: GTLB, OKTA and MDB from 05:16 UTC on 12-10 and SNOW from 06:06 on
+  12-11, inside round 18's window. GWRE, IOT and S were last fetched at
+  14:30 UTC on 12-05, so they refetch on 12-12 only if that run starts after
+  14:31 (the last two Saturday runs started at 14:20 and 14:30), otherwise
+  on 12-15, in round 19. A quarter Yahoo has not posted by that fetch waits
+  another 7 days. ADSK and, on the bench, WDAY rolled on 11-25 and ZM on
+  12-02, also with 07-31 still newest at their last fetch (12-03, 12-03 and
+  12-02), so they refetch from 12-10, 12-10 and 12-09.
 - Attribution: every composite move is technical, with F flat on all of
   them: FTNT +33.5 (T +83.7), NET +25.6 (T +64.1), CRWD +25.2 (T +63.1), IOT
   +24.6 (T +61.4) and GTLB +21.9 (T +54.8) went from `mixed` to `uptrend`;
@@ -1608,11 +1620,13 @@ recorded 2026-11-14 with round 13):**
   18 of 20 live (MNDY, SHOP still in warm-up).
 - Automate-vs-manual: stay manual.
 - Watch items for round 18: KVYO's first full window, and whether it still
-  clears the tail behind GTLB. The October quarters of the whole bottom 3
-  (GTLB, SNOW, IOT) and of OKTA, MDB, GWRE, S, ADSK, WDAY and ZM are due to
-  land in round 18's window; a step in GTLB can end its streak, and one in
-  SNOW or IOT moves the tail KVYO clears by 0.14. GTLB's 4th window if it
-  stays in the bottom 3. The LLM tone rejection count.
+  clears the tail behind GTLB. The October quarters can first step on the
+  refetch 7 days after each name's last fetch: inside round 18's window for
+  GTLB, SNOW, OKTA, MDB, ADSK, WDAY and ZM, and for GWRE, IOT and S only if
+  the 12-12 run starts after 14:31 UTC (otherwise round 19). A step in GTLB
+  can end its streak, and one in SNOW or IOT moves the tail KVYO clears by
+  0.14. GTLB's 4th window if it stays in the bottom 3, and SNOW and IOT at
+  2 of 3 if they do. The LLM tone rejection count.
 - What mattered: the bench eligibility check (KVYO's mid-window join) and
   the pending October quarters under the bottom 3. What was noise: change
   activity (score 25, revisions 17, trend state 15, rank 11) and the
