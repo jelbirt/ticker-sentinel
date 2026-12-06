@@ -351,7 +351,7 @@ written from observed rounds rather than guessed up front. From refresh #3 the
 checklist adds the decision on automating proposal drafting against this rubric
 vs staying manual.
 
-**Working rubric (as of round 16):**
+**Working rubric (as of round 17):**
 - Act on **decay-gate hit counts**, not on composite deltas. A name with 0 gate
   hits has not shown persistent decay however far its composite moved. But read
   a zero for what it is: the gate needs `r40_trend` below
@@ -1539,6 +1539,84 @@ recorded 2026-11-14 with round 13):**
   round 15 rather than the configured one, and the bench depth check that
   followed. What was noise: change activity (score 16, short interest 11,
   rank 10).
+
+**Round 17 (issue #59, 2026-12-05, window 2026-11-28 to 2026-12-05, 5 runs):**
+- Outcome: no changes. GTLB qualifies under the level rule, but no eligible
+  bench name clears the tail; KVYO would clear and is still in its first
+  window on the bench, so the rule rechecks next round before refreshing
+  the bench (SPEC 7.0). Every daily-report and weekly-refresh run in the
+  window succeeded. The week has 4 scheduled runs, not 5: the first was
+  created at 23:59 UTC on 12-01, so the history dates it 12-02, and no other
+  run carries a Tuesday date. The 5-run window therefore reaches back to
+  11-28, and the two earlier window ends the digest reads move with it, to
+  11-27 and 11-20 (`_window_ends`); GTLB holds a bottom slot at those ends
+  and at the round records' 11-21 and 11-28 alike.
+- Level table: GTLB (30.7, `r40_fcf` 43.2, `r40_sbc_adj` 21.4, 3rd
+  consecutive bottom-3 window, windows 15 to 17) qualifies, carrying both
+  SBC tiers, `r40_trend` 0.101 live. SNOW (33.3, 54.0 and 23.8, dilution and
+  both SBC tiers, `r40_trend` 0.078) and IOT (35.0, 43.3 and 25.4, the first
+  SBC tier, 0.011) are at 1 of 3: the digest reads each earlier window end
+  against the names scored then, when OKTA and RBRK still held two bottom
+  slots (round 16 read SNOW 3rd on 11-28 against the list after round 15).
+  Bottom 3 on 12-05: GTLB 30.7, SNOW 33.3, IOT 35.0.
+- Replacement: none. With GTLB out, the bottom 3 would be SNOW 33.3, IOT
+  35.0 and HUBS 35.7, so the tail is 35.7. KVYO (35.8, growth 27.0
+  percent, `r40_fcf` 41.6, `r40_trend` -0.047 live after the ce97220 apply,
+  no flags) clears it by 0.14, but it joined the bench with PR #58 after the
+  11-28 run and is shadow-scored on 4 of the window's 5 runs (12-02 to
+  12-05), so it is not eligible until a full window. No eligible bench name
+  clears: growth tier S 0.0, ZS 16.7 and ESTC 18.6 sit below the tail, and
+  RBRK (27.3) is also in its first window; fallback tier WDAY 24.1 and ZM
+  33.8 sit below it, and OKTA (23.1) is in its first window. A bench name
+  that would clear but is still in its first window puts off the screen, so
+  `python -m sentinel.screen` was not run.
+- Boundary: no fundamental step on the 11-28 boundary run or inside the
+  window, on the watchlist or the bench. GTLB, OKTA and MDB (12-01), SNOW
+  (12-02), GWRE, IOT and S (12-03) reported, and each cached
+  `next_earnings` rolled into 2027 on the first fetch after the report
+  (12-03 for GTLB, OKTA and MDB, 12-04 for SNOW, 12-05 for GWRE, IOT and S)
+  with the 2026-07-31 quarter still newest in the parquet. By the round-13
+  line, expect each step about a week after that fetch, inside round 18's
+  window. ADSK and, on the bench, WDAY rolled on 11-25 and ZM on 12-02, also
+  with 07-31 still newest at their last fetch (12-03, 12-03 and 12-02).
+- Attribution: every composite move is technical, with F flat on all of
+  them: FTNT +33.5 (T +83.7), NET +25.6 (T +64.1), CRWD +25.2 (T +63.1), IOT
+  +24.6 (T +61.4) and GTLB +21.9 (T +54.8) went from `mixed` to `uptrend`;
+  PANW +9.6, APPF +8.8, PLTR +8.4, DT +5.4 and SHOP +4.3 also rose on T.
+  IGV rose on four straight sessions, 11-30 to 12-03 (1.3, 1.1, 0.6 and 1.8
+  percent), and fell 1.3 percent on 12-04. ADSK fell 11.6 (60.9 on 12-05,
+  T -29.0, `uptrend` to `mixed`), the one attention-list row, with 0 of 5
+  decay-gate hits; rank 1 to 5.
+- First window on the watchlist: ZETA (F 63.3, 5th on the fundamental leg,
+  rank 3, composite 71.8 to 71.6) and GWRE (F 46.2, 10th, rank 15). GWRE's
+  technical leg was 0.0 on every run, so its composite held at 27.7; it
+  turned `downtrend` and was listed on 12-05.
+- Bench: WDAY 24.1, ZM 33.8, S 0.0, ESTC 18.6, ZS 16.7, OKTA 23.1, RBRK 27.3
+  and KVYO 35.8 on the fundamental leg. Against GTLB, 0 eligible names clear
+  the tail; KVYO is the one name that would, from round 18 if it stays live
+  and above the tail.
+- Deterioration watch: 6 listings in 5 runs (0, 2, 1, 2, 1). ADSK 3 (12-02,
+  12-03, 12-04; the same estimate cuts, 25 down vs 1 up), APPF 2 (12-02 and
+  12-04, one-run composite drops of 18.7 and 16.8; 6 down vs 0 up), GWRE 1
+  (12-05, broke into downtrend; 2 down vs 0 up).
+- LLM tone (PR #39): 3 rejections in 25 calls (11-28, 12-03, 12-04), each a
+  narrative that dropped a digest ticker (APPF, DDOG, NET), down from 5 in
+  round 16.
+- Decay gate: 0 hits. Every universe name with a live `r40_trend` is
+  positive (lowest DT 0.003, NOW 0.007); on the bench KVYO -0.047, RBRK
+  -0.035, S -0.033, ZS -0.018 and OKTA -0.006, all against -0.10. Coverage
+  18 of 20 live (MNDY, SHOP still in warm-up).
+- Automate-vs-manual: stay manual.
+- Watch items for round 18: KVYO's first full window, and whether it still
+  clears the tail behind GTLB. The October quarters of the whole bottom 3
+  (GTLB, SNOW, IOT) and of OKTA, MDB, GWRE, S, ADSK, WDAY and ZM are due to
+  land in round 18's window; a step in GTLB can end its streak, and one in
+  SNOW or IOT moves the tail KVYO clears by 0.14. GTLB's 4th window if it
+  stays in the bottom 3. The LLM tone rejection count.
+- What mattered: the bench eligibility check (KVYO's mid-window join) and
+  the pending October quarters under the bottom 3. What was noise: change
+  activity (score 25, revisions 17, trend state 15, rank 11) and the
+  technical rally.
 
 **What the digest carries as of 2026-08-16** (branch `rotation-evidence`,
 answering round-1 gaps 1 and 2 and preparing the refresh #3 decision):
