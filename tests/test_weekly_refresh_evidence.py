@@ -20,7 +20,6 @@ from sentinel.config import ChangesCfg
 from sentinel.digest import build_digest, build_from_files
 from sentinel.report.builder import render_report
 from sentinel.report.changes import DeteriorationRow, RunSnapshot, TickerSnapshot
-from sentinel.rotation import enters_above_tail
 from tests.test_report import _change_ctx, _changeset, scored  # noqa: F401 (scored is a fixture)
 
 SCRIPT = (Path(__file__).resolve().parents[1]
@@ -132,29 +131,52 @@ def test_unscored_and_bench_names_stay_visible(ev):
 
 
 def test_outgoing_override_reruns_the_on_entry_test(ev):
+    def bench(i: int) -> dict[str, TickerSnapshot]:
+        return {**_bench_every_run(i), "MID": _snap(35.0, growth=0.30)}
+
+    runs, universe = _runs(bench=bench), sorted(UNIVERSE)
+    names = ["GRO", "SLO", "NEW", "MID"]
+    rule = ev.build(runs, universe, names, CFG)
+    over = ev.build(runs, universe, names, CFG, outgoing="AAA")
+
+    def clears(e):
+        return {r.week.ticker: r.clears for r in e.bench_rows}
+
+    assert (rule.outgoing, rule.tail) == ("CCC", 40.0)
+    assert (over.outgoing, over.rule_outgoing, over.tail) == ("AAA", "CCC", 30.0)
+    assert clears(rule)["MID"] is False     # once CCC leaves only 20 and 30 sit below 35
+    assert clears(over)["MID"] is True      # once AAA leaves 10, 20 and 30 do
+    assert clears(rule)["GRO"] is True and clears(over)["GRO"] is True
+    assert rule.pick == over.pick == "GRO"  # the rule's pick ignores the override
+
+
+def test_outgoing_must_be_a_scored_universe_name(ev):
     runs = _runs(bench=_bench_every_run)
-    universe = sorted(UNIVERSE)
-    got = ev.build(runs, universe, ["GRO", "SLO", "NEW"], CFG, outgoing="AAA")
-    scores = {t: s for t, s in UNIVERSE.items()}
-    assert got.outgoing == "AAA" and got.rule_outgoing == "CCC"
-    assert got.tail == 30.0                           # 10, 20, 30 once AAA leaves
-    for row in got.bench_rows:
-        assert row.clears == enters_above_tail(row.week.score_last, scores, "AAA", CFG.weak_bottom_n)
+    for name in ("ZZZ", "GRO"):             # a typo, a bench name
+        with pytest.raises(ValueError, match=name):
+            ev.build(runs, sorted(UNIVERSE), ["GRO", "SLO", "NEW"], CFG, outgoing=name)
 
 
 def test_steps_and_movers_split_the_legs(ev):
     runs = _runs(16)
     for run in runs[11:]:                            # boundary run: window is runs 11 to 15
         run.tickers["DDD"] = _snap(25.0)
+    for run in runs[14:]:                            # a step inside the window
+        run.tickers["FFF"] = _snap(41.0)
     runs[13].tickers["EEE"] = _snap(30.0, growth=0.25)
     runs[15].tickers["AAA"] = TickerSnapshot(
         composite=80.0, score=90.0, technical_score=30.0, r40_trend=0.05, growth=0.20,
     )
+    runs[11].tickers["BBB"] = TickerSnapshot(score=80.0, technical_score=50.0)   # no composite
+    runs[15].tickers["BBB"] = TickerSnapshot(composite=70.0, score=80.0, technical_score=25.0)
     got = ev.build(runs, sorted(UNIVERSE), [], CFG)
     steps = {(s.ticker, s.where) for s in ev.fundamental_steps(got.baseline, got.window)}
-    assert steps == {("DDD", "boundary")}            # EEE's growth moved, its score did not
-    (mover,) = ev.composite_movers(got.window, got.names)
-    assert (mover.ticker, mover.delta, mover.d_fund, mover.d_tech) == ("AAA", -10.0, 0.0, -20.0)
+    assert steps == {("DDD", "boundary"), ("FFF", "in window")}   # EEE's growth moved, not its score
+    movers = ev.composite_movers(got.window, got.names)
+    assert [(m.ticker, m.delta, m.d_fund, m.d_tech) for m in movers] == [
+        ("AAA", -10.0, 0.0, -20.0),
+        ("BBB", -10.0, 0.0, -25.0),     # from the first observed composite, as the digest anchors
+    ]
 
 
 def test_history_on_the_committed_files_matches_the_digest(ev, capsys):
@@ -188,6 +210,12 @@ def test_watch_parses_the_rendered_report(ev, scored):
     assert [r[0] for r in rows] == ["AAA", "BBB"]
     assert rows[0][4] == "composite fell 6.2 since prior run; estimates cut (4 down vs 0 up, 30d)"
     assert ev.watch_rows(_report(scored, [])) == []   # no section when nothing is listed
+
+
+def test_watch_flags_a_table_it_cannot_parse(ev):
+    page = ("<h2>Deterioration watch</h2><table><tr><td>AAA</td><td>31.0</td></tr></table>"
+            "<h2>Strong performers</h2>")
+    assert ev.watch_rows(page) is None
 
 
 def test_watch_command_counts_listings_per_report(ev, scored, tmp_path, capsys):

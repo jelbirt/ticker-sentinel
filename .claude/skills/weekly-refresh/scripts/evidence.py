@@ -133,8 +133,11 @@ def composite_movers(window: list[RunSnapshot], names: list[str]) -> list[Mover]
     window, with the move split into its fundamental and technical legs."""
     movers: list[Mover] = []
     for t in names:
-        seen = [run.tickers[t] for run in window if t in run.tickers]
-        if len(seen) < 2 or seen[0].composite is None or seen[-1].composite is None:
+        # observed composites only, as the digest anchors its deltas: a run
+        # that scored the name without a composite neither starts nor ends it
+        seen = [run.tickers[t] for run in window
+                if t in run.tickers and run.tickers[t].composite is not None]
+        if len(seen) < 2:
             continue
         a, b = seen[0], seen[-1]
         delta = b.composite - a.composite
@@ -201,6 +204,9 @@ def build(
         latest, level, weeks, universe, bench, cfg
     )
     scores, _, _ = swap_universe(latest, universe)
+    if outgoing and outgoing not in scores:
+        raise ValueError(f"--outgoing {outgoing}: not a configured universe name "
+                         "the latest run scored")
     if outgoing:
         why = "--outgoing"
     else:
@@ -295,7 +301,9 @@ def render(ev: Evidence, cfg: ChangesCfg) -> list[str]:
     if not steps:
         out.append("  none")
 
-    out += ["", f"COMPOSITE MOVERS (first to last window appearance, |change| >= {MOVER_MIN}), split by leg:"]
+    out += ["", f"COMPOSITE MOVERS (first to last observed composite in the window, |change| >= {MOVER_MIN}). "
+            "F and T are each leg's own change on its 0-100 scale; the composite weights them, "
+            "so they do not sum to it:"]
     movers = composite_movers(ev.window, ev.names)
     for m in movers:
         dF = "n/a" if m.d_fund is None else f"{m.d_fund:+.1f}"
@@ -317,7 +325,12 @@ def render(ev: Evidence, cfg: ChangesCfg) -> list[str]:
     for row in ev.bench_rows:
         w = row.week
         clears = "n/a" if row.clears is None else ("yes" if row.clears else "no")
-        spell = "n/a" if row.spell_runs is None else str(row.spell_runs)
+        if row.spell_runs is None:
+            spell = "n/a"
+        elif row.spell_runs == len(ev.runs):        # opened before the kept history
+            spell = f">={row.spell_runs}"
+        else:
+            spell = str(row.spell_runs)
         out.append(
             f"{w.ticker:7}{fmt(w.score_last):>6}{fmt(w.growth_last, pct=True):>8}"
             f"{w.growth_tier or 'n/a':>9}{fmt(w.r40_fcf_last, pct=True):>7}"
@@ -331,7 +344,7 @@ def render(ev: Evidence, cfg: ChangesCfg) -> list[str]:
                        "(added since, or every fetch failed)")
     out.append(f"Rule's pick: {ev.pick or 'none (refresh the bench, or wait for a name in its first window)'}"
                + (f", against {ev.rule_outgoing}" if ev.outgoing_why == "--outgoing" else "") + ".")
-    out.append(f"spell = runs since the current bench spell opened (a fetch miss does not end it). "
+    out.append(f"spell = runs since the current bench spell opened (a fetch miss does not end it; >= when it opened before the kept history). "
                f"Eligible = a spell covering the whole {len(ev.window)}-run window, then live on the "
                f"latest snapshot. tier: growth >= {cfg.swap_min_growth * 100:.0f} percent.")
     return out
@@ -347,7 +360,11 @@ def cmd_history(args: argparse.Namespace) -> int:
         print("no runs in history")
         return 1
     outgoing = args.outgoing.upper() if args.outgoing else None
-    ev = build(runs, config.r40_tickers, list(config.bench), config.changes, outgoing)
+    try:
+        ev = build(runs, config.r40_tickers, list(config.bench), config.changes, outgoing)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 2
     print("\n".join(render(ev, config.changes)))
     return 0
 

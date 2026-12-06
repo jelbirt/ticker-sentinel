@@ -176,7 +176,7 @@ Run Phase 2 from the main checkout. Downloads go to `{R}` (gitignored).
    ```bash
    mkdir -p {R}
    for id in $(gh run list --workflow daily-report.yml --event schedule --limit {K} --json databaseId --jq '.[].databaseId'); do
-     gh run download "$id" -D "{R}/$id" >/dev/null 2>&1 || echo "no artifact $id"
+     [ -d "{R}/$id" ] || gh run download "$id" -D "{R}/$id" >/dev/null 2>&1 || echo "no artifact $id"
      L=$(gh run view "$id" --log 2>/dev/null)
      echo "$id calls=$(grep -c 'claude responded' <<<"$L") rejected=$(grep -c 'narrative rejected' <<<"$L")"
      grep 'narrative rejected' <<<"$L" | sed -E 's/.*(news tone.*)/   \1/'
@@ -325,19 +325,18 @@ Steps 1 to 8 run without further stops; step 9 asks.
 2. **Backfill apply**, only if the PR named one, and only after asking. The
    skill runs it on the owner's OK, right after a pull and well clear of the
    daily run (05:23 UTC plus drift), since the bot holds the `data/cache/`
-   pen.
+   pen. Once the apply has run, write the commit message to
+   `{R}/apply-msg.txt` and dash-check it: subject
+   `cache: EDGAR backfill apply after PR #{M} ({Z} bench seed, A to B quarters)`,
+   a blank line, then the apply command, its ACCEPT line and overlap counts,
+   and which run first scores the name from the deeper cache.
 
    ```bash
    .venv/bin/python -m sentinel.backfill --apply --tickers {Z}
    git status --short    # only data/cache/{Z}.parquet and {Z}.meta.json may change
    scripts/checks.sh
    git add data/cache/{Z}.parquet data/cache/{Z}.meta.json
-   ALLOW_MAIN_COMMIT=1 git commit -F - <<'EOF'
-   cache: EDGAR backfill apply after PR #{M} ({Z} bench seed, A to B quarters)
-
-   {the apply command, its ACCEPT line and overlap counts, and which run
-   first scores the name from the deeper cache}
-   EOF
+   ALLOW_MAIN_COMMIT=1 git commit -F {R}/apply-msg.txt
    git pull --rebase origin main && git push origin main
    ```
 
