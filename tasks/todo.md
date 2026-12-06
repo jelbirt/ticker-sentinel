@@ -15,14 +15,7 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- `weekly-refresh-skill` (opened 2026-12-06, PR #60, worktree
-  `../ticker-sentinel.weekly-refresh-skill`): adds the `weekly-refresh` skill
-  (`.claude/skills/weekly-refresh/`) so a new session can work the Saturday
-  refresh issue end to end, plus `tests/test_weekly_refresh_evidence.py` for
-  its read-only evidence helper. Touches `.claude/skills/weekly-refresh/` and
-  that test file only; no product code, config or `data/cache/`.
-- Owner gate: none after merge. Refresh #17 (issue #59) is still open and is
-  the first round to run through the skill once it merges.
+- none open.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
@@ -39,6 +32,13 @@ made every second merge conflict here.
   relation instead.
 
 ## Done
+- `weekly-refresh-skill` (2026-12-06, merged as PR #60, worktree torn
+  down; no issue): adds the `weekly-refresh` skill
+  (`.claude/skills/weekly-refresh/`), which works the Saturday refresh issue
+  end to end with one owner stop at the round's decision, and its read-only
+  evidence helper, which takes its verdicts from `digest.py` and is covered
+  by `tests/test_weekly_refresh_evidence.py`. Two review passes, 19 findings
+  fixed. Refresh #17 (issue #59) is the first round run through it.
 - `claude/rotation-rounds-15-16-994aaa` (2026-11-28, merged as PR #58,
   worktree torn down): refreshes #15 and #16 (issues #55, #56) recorded
   together. Round 15 swapped OKTA out for ZETA; round 16, read against the
