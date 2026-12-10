@@ -3,490 +3,6 @@
     {
       "bench": {
         "APPF": {
-          "composite": 66.44339427416867,
-          "death_cross": false,
-          "flags": [],
-          "golden_cross": false,
-          "net_revisions_30d": null,
-          "r40_fcf": 0.45490766042422937,
-          "r40_trend": 0.03642258283772093,
-          "rank": null,
-          "score": 55.48741051865896,
-          "shares_short": null,
-          "short_pct_float": null,
-          "technical_score": 82.8773699074332,
-          "trend_state": "uptrend",
-          "valuation": "fair"
-        },
-        "ESTC": {
-          "composite": 26.337741988812148,
-          "death_cross": false,
-          "flags": [
-            "high_sbc"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": null,
-          "r40_fcf": 0.35548627126897925,
-          "r40_trend": -0.02118447071766172,
-          "rank": null,
-          "score": 15.40777730607806,
-          "shares_short": null,
-          "short_pct_float": null,
-          "technical_score": 42.732689012913276,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "GWRE": {
-          "composite": 33.82420249654576,
-          "death_cross": false,
-          "flags": [],
-          "golden_cross": false,
-          "net_revisions_30d": null,
-          "r40_fcf": 0.4700523929577982,
-          "r40_trend": 0.010476558265592684,
-          "rank": null,
-          "score": 46.15195152225878,
-          "shares_short": null,
-          "short_pct_float": null,
-          "technical_score": 15.332578957976237,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "S": {
-          "composite": 30.895784466319295,
-          "death_cross": false,
-          "flags": [
-            "dilution",
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": null,
-          "r40_fcf": 0.2389367986313632,
-          "r40_trend": -0.03328474209688187,
-          "rank": null,
-          "score": 0.0,
-          "shares_short": null,
-          "short_pct_float": null,
-          "technical_score": 77.23946116579823,
-          "trend_state": "uptrend",
-          "valuation": "fair"
-        },
-        "WDAY": {
-          "composite": 47.5342404594859,
-          "death_cross": false,
-          "flags": [
-            "high_sbc"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": null,
-          "r40_fcf": 0.41355612627556726,
-          "r40_trend": 0.007175039698007979,
-          "rank": null,
-          "score": 24.086871858276176,
-          "shares_short": null,
-          "short_pct_float": null,
-          "technical_score": 82.70529336130049,
-          "trend_state": "uptrend",
-          "valuation": "cheap"
-        },
-        "ZM": {
-          "composite": 20.30749796391548,
-          "death_cross": false,
-          "flags": [],
-          "golden_cross": false,
-          "net_revisions_30d": null,
-          "r40_fcf": 0.435930241082551,
-          "r40_trend": 0.011510618586678067,
-          "rank": null,
-          "score": 33.84582993985914,
-          "shares_short": null,
-          "short_pct_float": null,
-          "technical_score": 0.0,
-          "trend_state": "downtrend",
-          "valuation": "cheap"
-        }
-      },
-      "date": "2026-11-04",
-      "method": 2,
-      "run_type": "scheduled",
-      "tickers": {
-        "ADSK": {
-          "composite": 70.6332484075828,
-          "death_cross": false,
-          "flags": [
-            "passes_all_r40"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": -19,
-          "r40_fcf": 0.5393581903467148,
-          "r40_trend": 0.12190932060131154,
-          "rank": 2,
-          "score": 73.58118276490124,
-          "shares_short": 9044016.0,
-          "short_pct_float": 0.048299998,
-          "technical_score": 66.21134687160512,
-          "trend_state": "uptrend",
-          "valuation": "cheap"
-        },
-        "CRWD": {
-          "composite": 56.03724565671719,
-          "death_cross": false,
-          "flags": [
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 5,
-          "r40_fcf": 0.5252007074590475,
-          "r40_trend": 0.05152571059427685,
-          "rank": 7,
-          "score": 37.95444721759806,
-          "shares_short": 24026908.0,
-          "short_pct_float": 0.0238,
-          "technical_score": 83.1614433153959,
-          "trend_state": "uptrend",
-          "valuation": "priced-for-perfection"
-        },
-        "DDOG": {
-          "composite": 25.897939462361744,
-          "death_cross": false,
-          "flags": [
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 1,
-          "r40_fcf": 0.5856446911050743,
-          "r40_trend": 0.042398806043890014,
-          "rank": 16,
-          "score": 43.16323243726958,
-          "shares_short": 9962982.0,
-          "short_pct_float": 0.0342,
-          "technical_score": 0.0,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "DT": {
-          "composite": 24.426014348630346,
-          "death_cross": false,
-          "flags": [],
-          "golden_cross": false,
-          "net_revisions_30d": 0,
-          "r40_fcf": 0.451673448023057,
-          "r40_trend": 0.002804509960937396,
-          "rank": 17,
-          "score": 40.71002391438391,
-          "shares_short": 17918398.0,
-          "short_pct_float": 0.0708,
-          "technical_score": 0.0,
-          "trend_state": "mixed",
-          "valuation": "cheap"
-        },
-        "FTNT": {
-          "composite": 52.697514079175846,
-          "death_cross": false,
-          "flags": [
-            "passes_all_r40"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 1,
-          "r40_fcf": 0.6377225350927966,
-          "r40_trend": 0.1804925578241921,
-          "rank": 3,
-          "score": 87.82919013195975,
-          "shares_short": 12077511.0,
-          "short_pct_float": 0.0199,
-          "technical_score": 0.0,
-          "trend_state": "downtrend",
-          "valuation": "fair"
-        },
-        "GTLB": {
-          "composite": 51.82208526486765,
-          "death_cross": false,
-          "flags": [
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 24,
-          "r40_fcf": 0.4323759340914304,
-          "r40_trend": 0.10128783981944023,
-          "rank": 8,
-          "score": 30.669492721228096,
-          "shares_short": 13428747.0,
-          "short_pct_float": 0.081599995,
-          "technical_score": 83.55097408032698,
-          "trend_state": "uptrend",
-          "valuation": "fair"
-        },
-        "HUBS": {
-          "composite": 23.407465389765026,
-          "death_cross": false,
-          "flags": [
-            "golden_cross"
-          ],
-          "golden_cross": true,
-          "net_revisions_30d": 1,
-          "r40_fcf": 0.4018152808078719,
-          "r40_trend": 0.03232202079633295,
-          "rank": 19,
-          "score": 39.01244231627504,
-          "shares_short": 3839219.0,
-          "short_pct_float": 0.1026,
-          "technical_score": 0.0,
-          "trend_state": "downtrend",
-          "valuation": "cheap"
-        },
-        "IOT": {
-          "composite": 48.918871296338544,
-          "death_cross": false,
-          "flags": [
-            "high_sbc"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 14,
-          "r40_fcf": 0.4333210224238113,
-          "r40_trend": 0.011239543312315081,
-          "rank": 11,
-          "score": 35.04117359418192,
-          "shares_short": 32801986.0,
-          "short_pct_float": 0.1014,
-          "technical_score": 69.73541784957348,
-          "trend_state": "uptrend",
-          "valuation": "fair"
-        },
-        "MDB": {
-          "composite": 26.486575528840252,
-          "death_cross": false,
-          "flags": [
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 27,
-          "r40_fcf": 0.4913449814886085,
-          "r40_trend": 0.16414640160848976,
-          "rank": 15,
-          "score": 44.144292548067085,
-          "shares_short": 2664891.0,
-          "short_pct_float": 0.034,
-          "technical_score": 0.0,
-          "trend_state": "downtrend",
-          "valuation": "fair"
-        },
-        "MNDY": {
-          "composite": 51.508864747176276,
-          "death_cross": false,
-          "flags": [
-            "growth_from_annual",
-            "insufficient_history"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 1,
-          "r40_fcf": 0.4830492003008309,
-          "r40_trend": null,
-          "rank": 9,
-          "score": 48.75580731464747,
-          "shares_short": 5341521.0,
-          "short_pct_float": 0.1507,
-          "technical_score": 55.6384508959695,
-          "trend_state": "uptrend",
-          "valuation": "cheap"
-        },
-        "NET": {
-          "composite": 23.749986263514028,
-          "death_cross": false,
-          "flags": [
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 27,
-          "r40_fcf": 0.4606700314326343,
-          "r40_trend": 0.09219580075197287,
-          "rank": 18,
-          "score": 38.57033210306414,
-          "shares_short": 7992126.0,
-          "short_pct_float": 0.028099999,
-          "technical_score": 1.5194675041888654,
-          "trend_state": "mixed",
-          "valuation": "priced-for-perfection"
-        },
-        "NOW": {
-          "composite": 37.890683995366736,
-          "death_cross": false,
-          "flags": [],
-          "golden_cross": false,
-          "net_revisions_30d": -3,
-          "r40_fcf": 0.5321397664199407,
-          "r40_trend": 0.005405282757934393,
-          "rank": 5,
-          "score": 63.1511399922779,
-          "shares_short": 27838652.0,
-          "short_pct_float": 0.0269,
-          "technical_score": 0.0,
-          "trend_state": "downtrend",
-          "valuation": "cheap"
-        },
-        "OKTA": {
-          "composite": 30.737371197050123,
-          "death_cross": false,
-          "flags": [
-            "high_sbc"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 4,
-          "r40_fcf": 0.42426978037968377,
-          "r40_trend": -0.0058589776964789175,
-          "rank": 14,
-          "score": 23.057669149871934,
-          "shares_short": 6959996.0,
-          "short_pct_float": 0.0466,
-          "technical_score": 42.25692426781741,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "PANW": {
-          "composite": 32.48152145487756,
-          "death_cross": false,
-          "flags": [
-            "dilution",
-            "high_sbc"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 27,
-          "r40_fcf": 0.6032190328096241,
-          "r40_trend": 0.07825676826417571,
-          "rank": 6,
-          "score": 48.06710428713939,
-          "shares_short": 21268455.0,
-          "short_pct_float": 0.026199998,
-          "technical_score": 9.103147206484822,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "PLTR": {
-          "composite": 75.19223595505137,
-          "death_cross": false,
-          "flags": [
-            "passes_all_r40"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": -4,
-          "r40_fcf": 1.334745915762227,
-          "r40_trend": 0.45021064218639384,
-          "rank": 1,
-          "score": 100.0,
-          "shares_short": 56092550.0,
-          "short_pct_float": 0.026099999,
-          "technical_score": 37.98058988762842,
-          "trend_state": "mixed",
-          "valuation": "priced-for-perfection"
-        },
-        "RBRK": {
-          "composite": 49.50091232654244,
-          "death_cross": false,
-          "flags": [
-            "dilution",
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 15,
-          "r40_fcf": 0.6100971332075623,
-          "r40_trend": -0.03489343034778092,
-          "rank": 10,
-          "score": 27.267941955789077,
-          "shares_short": 13243582.0,
-          "short_pct_float": 0.080299996,
-          "technical_score": 82.85036788267249,
-          "trend_state": "uptrend",
-          "valuation": "fair"
-        },
-        "SHOP": {
-          "composite": 42.86889296016896,
-          "death_cross": false,
-          "flags": [
-            "insufficient_history",
-            "passes_all_r40"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 1,
-          "r40_fcf": 0.5023001937012352,
-          "r40_trend": null,
-          "rank": 4,
-          "score": 62.67251452759264,
-          "shares_short": 20775010.0,
-          "short_pct_float": 0.0172,
-          "technical_score": 13.163460609033432,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "SNOW": {
-          "composite": 20.61292247277386,
-          "death_cross": false,
-          "flags": [
-            "dilution",
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 38,
-          "r40_fcf": 0.5400073610053576,
-          "r40_trend": 0.0780274447390501,
-          "rank": 20,
-          "score": 33.30329654930683,
-          "shares_short": 18619824.0,
-          "short_pct_float": 0.0541,
-          "technical_score": 1.5773613579744037,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "TEAM": {
-          "composite": 31.984955053765873,
-          "death_cross": false,
-          "flags": [
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 17,
-          "r40_fcf": 0.4608986266368926,
-          "r40_trend": -0.007076401671850807,
-          "rank": 13,
-          "score": 24.91451462700075,
-          "shares_short": 9476291.0,
-          "short_pct_float": 0.059699997,
-          "technical_score": 42.59061569391356,
-          "trend_state": "mixed",
-          "valuation": "fair"
-        },
-        "ZS": {
-          "composite": 42.09007872373465,
-          "death_cross": false,
-          "flags": [
-            "dilution",
-            "high_sbc",
-            "sbc_inflated"
-          ],
-          "golden_cross": false,
-          "net_revisions_30d": 34,
-          "r40_fcf": 0.4865683689662913,
-          "r40_trend": -0.018401007133111436,
-          "rank": 12,
-          "score": 16.689115463757922,
-          "shares_short": 5953746.0,
-          "short_pct_float": 0.0559,
-          "technical_score": 80.19152361369974,
-          "trend_state": "uptrend",
-          "valuation": "fair"
-        }
-      }
-    },
-    {
-      "bench": {
-        "APPF": {
           "composite": 66.81128140486953,
           "death_cross": false,
           "flags": [],
@@ -12981,6 +12497,554 @@
           "shares_short": 16531059.0,
           "short_pct_float": 0.0721,
           "technical_score": 83.96263891324597,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        }
+      }
+    },
+    {
+      "bench": {
+        "ESTC": {
+          "composite": 19.486544791738204,
+          "death_cross": false,
+          "flags": [
+            "high_sbc"
+          ],
+          "golden_cross": false,
+          "growth": 0.16487953648951947,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.36047630213080606,
+          "r40_trend": 0.002842560019819529,
+          "rank": null,
+          "score": 18.587770592808685,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 20.834706090132478,
+          "trend_state": "mixed",
+          "valuation": "cheap"
+        },
+        "KVYO": {
+          "composite": 53.717240654319184,
+          "death_cross": false,
+          "flags": [],
+          "golden_cross": false,
+          "growth": 0.27036243011192496,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.4164596222348895,
+          "r40_trend": -0.04727938608653326,
+          "rank": null,
+          "score": 35.847635676304115,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 80.52164812134178,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "OKTA": {
+          "composite": 47.22444511838791,
+          "death_cross": false,
+          "flags": [
+            "high_sbc"
+          ],
+          "golden_cross": false,
+          "growth": 0.11219688744118717,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.42426978037968377,
+          "r40_trend": -0.0058589776964789175,
+          "rank": null,
+          "score": 23.057669149871934,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 83.47460907116188,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "RBRK": {
+          "composite": 30.508217835841023,
+          "death_cross": false,
+          "flags": [
+            "dilution",
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.381981759644616,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.5756072608865597,
+          "r40_trend": -0.05380132464709697,
+          "rank": null,
+          "score": 22.79041210178228,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 42.08492643692914,
+          "trend_state": "mixed",
+          "valuation": "fair"
+        },
+        "S": {
+          "composite": 33.7203088454991,
+          "death_cross": false,
+          "flags": [
+            "dilution",
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.21085189132238824,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.2389367986313632,
+          "r40_trend": -0.03328474209688187,
+          "rank": null,
+          "score": 0.0,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 84.30077211374774,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "WDAY": {
+          "composite": 16.706711164059573,
+          "death_cross": false,
+          "flags": [
+            "high_sbc"
+          ],
+          "golden_cross": false,
+          "growth": 0.13349704208058943,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.41355612627556726,
+          "r40_trend": 0.007175039698007979,
+          "rank": null,
+          "score": 24.086871858276176,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 5.636470122734671,
+          "trend_state": "mixed",
+          "valuation": "cheap"
+        },
+        "ZM": {
+          "composite": 20.30749796391548,
+          "death_cross": false,
+          "flags": [],
+          "golden_cross": false,
+          "growth": 0.050367709163183116,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.435930241082551,
+          "r40_trend": 0.011510618586678067,
+          "rank": null,
+          "score": 33.84582993985914,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "cheap"
+        },
+        "ZS": {
+          "composite": 43.46489799483712,
+          "death_cross": false,
+          "flags": [
+            "dilution",
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.25416340112565305,
+          "net_revisions_30d": null,
+          "r40_fcf": 0.4865683689662913,
+          "r40_trend": -0.018401007133111436,
+          "rank": null,
+          "score": 16.689115463757922,
+          "shares_short": null,
+          "short_pct_float": null,
+          "technical_score": 83.62857179145593,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        }
+      },
+      "date": "2026-12-10",
+      "method": 2,
+      "run_type": "scheduled",
+      "tickers": {
+        "ADSK": {
+          "composite": 56.37669426392908,
+          "death_cross": false,
+          "flags": [
+            "passes_all_r40"
+          ],
+          "golden_cross": false,
+          "growth": 0.1302811491780611,
+          "net_revisions_30d": 19,
+          "r40_fcf": 0.511414763422998,
+          "r40_trend": 0.10637905390583702,
+          "rank": 6,
+          "score": 66.0788082773615,
+          "shares_short": 8970806.0,
+          "short_pct_float": 0.0482,
+          "technical_score": 41.82352324378046,
+          "trend_state": "mixed",
+          "valuation": "cheap"
+        },
+        "APPF": {
+          "composite": 54.18736921844827,
+          "death_cross": false,
+          "flags": [],
+          "golden_cross": false,
+          "growth": 0.1881566485929651,
+          "net_revisions_30d": -6,
+          "r40_fcf": 0.4468980833573337,
+          "r40_trend": 0.032122969485706254,
+          "rank": 11,
+          "score": 43.482389797885595,
+          "shares_short": 2286135.0,
+          "short_pct_float": 0.095,
+          "technical_score": 70.24483834929227,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "CRWD": {
+          "composite": 56.07360804351016,
+          "death_cross": false,
+          "flags": [
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.24303575451578885,
+          "net_revisions_30d": 13,
+          "r40_fcf": 0.5252007074590475,
+          "r40_trend": 0.05152571059427685,
+          "rank": 10,
+          "score": 37.95444721759806,
+          "shares_short": 29702089.0,
+          "short_pct_float": 0.0293,
+          "technical_score": 83.25234928237833,
+          "trend_state": "uptrend",
+          "valuation": "priced-for-perfection"
+        },
+        "DDOG": {
+          "composite": 32.96179723070957,
+          "death_cross": false,
+          "flags": [
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.332059653310359,
+          "net_revisions_30d": 35,
+          "r40_fcf": 0.591388421445475,
+          "r40_trend": 0.05582197109438669,
+          "rank": 7,
+          "score": 54.93632871784929,
+          "shares_short": 11695809.0,
+          "short_pct_float": 0.0399,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "fair"
+        },
+        "DT": {
+          "composite": 27.266796107417644,
+          "death_cross": false,
+          "flags": [],
+          "golden_cross": false,
+          "growth": 0.17766116860599435,
+          "net_revisions_30d": -6,
+          "r40_fcf": 0.44293317540816973,
+          "r40_trend": 0.0026186611958015082,
+          "rank": 15,
+          "score": 39.51157147590108,
+          "shares_short": 17347190.0,
+          "short_pct_float": 0.0684,
+          "technical_score": 8.899633054692497,
+          "trend_state": "mixed",
+          "valuation": "cheap"
+        },
+        "FTNT": {
+          "composite": 86.11399667404908,
+          "death_cross": false,
+          "flags": [
+            "passes_all_r40"
+          ],
+          "golden_cross": false,
+          "growth": 0.20232810044700744,
+          "net_revisions_30d": 39,
+          "r40_fcf": 0.6377225350927966,
+          "r40_trend": 0.1804925578241921,
+          "rank": 2,
+          "score": 87.82919013195975,
+          "shares_short": 12647989.0,
+          "short_pct_float": 0.0208,
+          "technical_score": 83.54120648718309,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "GTLB": {
+          "composite": 51.89971162169431,
+          "death_cross": false,
+          "flags": [
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.22987433955710546,
+          "net_revisions_30d": 24,
+          "r40_fcf": 0.4323759340914304,
+          "r40_trend": 0.10128783981944023,
+          "rank": 13,
+          "score": 30.669492721228096,
+          "shares_short": 14399348.0,
+          "short_pct_float": 0.0871,
+          "technical_score": 83.74503997239363,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "GWRE": {
+          "composite": 27.691170913355265,
+          "death_cross": false,
+          "flags": [],
+          "golden_cross": false,
+          "growth": 0.22695493151949453,
+          "net_revisions_30d": -2,
+          "r40_fcf": 0.4700523929577982,
+          "r40_trend": 0.010476558265592684,
+          "rank": 14,
+          "score": 46.15195152225878,
+          "shares_short": 3267094.0,
+          "short_pct_float": 0.0505,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "fair"
+        },
+        "HUBS": {
+          "composite": 21.423884918961573,
+          "death_cross": false,
+          "flags": [],
+          "golden_cross": false,
+          "growth": 0.20060488021048983,
+          "net_revisions_30d": -22,
+          "r40_fcf": 0.3894714294546311,
+          "r40_trend": 0.01992302172582583,
+          "rank": 20,
+          "score": 35.706474864935956,
+          "shares_short": 3077993.0,
+          "short_pct_float": 0.0846,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "cheap"
+        },
+        "IOT": {
+          "composite": 53.16165488346838,
+          "death_cross": false,
+          "flags": [
+            "high_sbc"
+          ],
+          "golden_cross": false,
+          "growth": 0.29504182919947985,
+          "net_revisions_30d": 14,
+          "r40_fcf": 0.4333210224238113,
+          "r40_trend": 0.011239543312315081,
+          "rank": 12,
+          "score": 35.04117359418192,
+          "shares_short": 30404425.0,
+          "short_pct_float": 0.0932,
+          "technical_score": 80.34237681739806,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "MDB": {
+          "composite": 26.486575528840252,
+          "death_cross": false,
+          "flags": [
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.2545233972398204,
+          "net_revisions_30d": -2,
+          "r40_fcf": 0.4913449814886085,
+          "r40_trend": 0.16414640160848976,
+          "rank": 16,
+          "score": 44.144292548067085,
+          "shares_short": 2801646.0,
+          "short_pct_float": 0.0358,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "fair"
+        },
+        "MNDY": {
+          "composite": 24.655957447893428,
+          "death_cross": false,
+          "flags": [
+            "growth_from_annual",
+            "insufficient_history"
+          ],
+          "golden_cross": false,
+          "growth": 0.2674931455408722,
+          "net_revisions_30d": 19,
+          "r40_fcf": 0.4217488410888969,
+          "r40_trend": null,
+          "rank": 17,
+          "score": 41.09326241315571,
+          "shares_short": 4131534.0,
+          "short_pct_float": 0.1166,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "cheap"
+        },
+        "NET": {
+          "composite": 57.29067689612937,
+          "death_cross": false,
+          "flags": [
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.3573401093486761,
+          "net_revisions_30d": 28,
+          "r40_fcf": 0.47515983947518203,
+          "r40_trend": 0.09076877353653856,
+          "rank": 9,
+          "score": 39.713865314292505,
+          "shares_short": 8876281.0,
+          "short_pct_float": 0.0309,
+          "technical_score": 83.65589426888465,
+          "trend_state": "uptrend",
+          "valuation": "priced-for-perfection"
+        },
+        "NOW": {
+          "composite": 31.430985763275405,
+          "death_cross": false,
+          "flags": [
+            "high_sbc"
+          ],
+          "golden_cross": false,
+          "growth": 0.2182047840846293,
+          "net_revisions_30d": -31,
+          "r40_fcf": 0.5260267010051141,
+          "r40_trend": 0.007213994422549552,
+          "rank": 8,
+          "score": 52.38497627212568,
+          "shares_short": 25929949.0,
+          "short_pct_float": 0.025,
+          "technical_score": 0.0,
+          "trend_state": "downtrend",
+          "valuation": "cheap"
+        },
+        "PANW": {
+          "composite": 72.25428636324332,
+          "death_cross": false,
+          "flags": [
+            "dilution",
+            "high_sbc",
+            "passes_all_r40"
+          ],
+          "golden_cross": false,
+          "growth": 0.3029101221183932,
+          "net_revisions_30d": 29,
+          "r40_fcf": 0.6456938342700276,
+          "r40_trend": 0.10653597500244527,
+          "rank": 3,
+          "score": 64.0806350704966,
+          "shares_short": 23703170.0,
+          "short_pct_float": 0.0291,
+          "technical_score": 84.51476330236339,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "PLTR": {
+          "composite": 93.40760586209018,
+          "death_cross": false,
+          "flags": [
+            "passes_all_r40"
+          ],
+          "golden_cross": false,
+          "growth": 0.8706250226184069,
+          "net_revisions_30d": 16,
+          "r40_fcf": 1.4268560023035444,
+          "r40_trend": 0.4941724237330676,
+          "rank": 1,
+          "score": 100.0,
+          "shares_short": 52661487.0,
+          "short_pct_float": 0.024500001,
+          "technical_score": 83.51901465522546,
+          "trend_state": "uptrend",
+          "valuation": "priced-for-perfection"
+        },
+        "SHOP": {
+          "composite": 70.89940171769075,
+          "death_cross": false,
+          "flags": [
+            "insufficient_history",
+            "passes_all_r40"
+          ],
+          "golden_cross": false,
+          "growth": 0.324513836948392,
+          "net_revisions_30d": -15,
+          "r40_fcf": 0.5053566406471285,
+          "r40_trend": null,
+          "rank": 5,
+          "score": 62.901748048534635,
+          "shares_short": 16628554.0,
+          "short_pct_float": 0.0138,
+          "technical_score": 82.89588222142493,
+          "trend_state": "uptrend",
+          "valuation": "fair"
+        },
+        "SNOW": {
+          "composite": 19.981977929584097,
+          "death_cross": false,
+          "flags": [
+            "dilution",
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.3204008253830808,
+          "net_revisions_30d": 0,
+          "r40_fcf": 0.5400073610053576,
+          "r40_trend": 0.0780274447390501,
+          "rank": 19,
+          "score": 33.30329654930683,
+          "shares_short": 16448732.0,
+          "short_pct_float": 0.0473,
+          "technical_score": 0.0,
+          "trend_state": "mixed",
+          "valuation": "fair"
+        },
+        "TEAM": {
+          "composite": 21.727551259164517,
+          "death_cross": false,
+          "flags": [
+            "high_sbc",
+            "sbc_inflated"
+          ],
+          "golden_cross": false,
+          "growth": 0.26589904609386394,
+          "net_revisions_30d": -9,
+          "r40_fcf": 0.5070810357190108,
+          "r40_trend": 0.04532503662371323,
+          "rank": 18,
+          "score": 36.212585431940866,
+          "shares_short": 4716991.0,
+          "short_pct_float": 0.03,
+          "technical_score": 0.0,
+          "trend_state": "mixed",
+          "valuation": "cheap"
+        },
+        "ZETA": {
+          "composite": 71.49019558099926,
+          "death_cross": false,
+          "flags": [
+            "dilution",
+            "passes_all_r40"
+          ],
+          "golden_cross": false,
+          "growth": 0.40962012830865935,
+          "net_revisions_30d": 10,
+          "r40_fcf": 0.5462863972226671,
+          "r40_trend": 0.07283244618071238,
+          "rank": 4,
+          "score": 63.25472440977127,
+          "shares_short": 17221744.0,
+          "short_pct_float": 0.075100005,
+          "technical_score": 83.84340233784125,
           "trend_state": "uptrend",
           "valuation": "fair"
         }
