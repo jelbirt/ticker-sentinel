@@ -125,6 +125,7 @@ class TestSchemaRefetch:
         cache.save("X", frame, {
             "fetched_at": datetime.now(timezone.utc).isoformat(),
             "company_name": "X Corp",
+            "revenue_label": "Total Revenue",
         })
         calls: list[str] = []
 

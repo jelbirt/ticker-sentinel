@@ -230,6 +230,7 @@ class TestEarningsRefetchWindow:
             "company_name": "X Corp",
             "next_earnings": next_earnings,
             "shares_outstanding": 1234.0,
+            "revenue_label": "Total Revenue",
         })
         calls: list[str] = []
 

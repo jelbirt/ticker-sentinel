@@ -21,9 +21,24 @@ log = logging.getLogger(__name__)
 # days after a report date during which the cache is refetched daily
 EARNINGS_REFETCH_DAYS = 14
 
-# canonical field -> (statement, [yfinance row-label aliases, first match wins])
-ALIASES: dict[str, tuple[str, list[str]]] = {
-    "revenue": ("income", ["Total Revenue", "Operating Revenue"]),
+# An alias is one yfinance row label, or a tuple of labels summed per column
+# (an accounting identity standing in for a row Yahoo stopped serving).
+Alias = str | tuple[str, ...]
+
+# canonical field -> (statement, [aliases, first one the statement carries wins])
+ALIASES: dict[str, tuple[str, list[Alias]]] = {
+    # Revenue means total reported revenue (PROJECT_PLAN section 4). By
+    # 2026-12-12 Yahoo had stopped serving the "Total Revenue" row for every
+    # name on the watchlist and bench. Gross Profit + Cost Of Revenue restates
+    # it exactly (Yahoo derives Gross Profit as Total Revenue minus Cost Of
+    # Revenue): it matched the cached totals on all 140 overlapping quarters
+    # of the 28 names. "Operating Revenue" is NOT the same measure (ADSK, TEAM,
+    # RBRK, IOT and APPF report it 1 to 7 percent lower), so it stays last
+    # as REVENUE_STANDIN: flagged, and guarded against the cache.
+    "revenue": (
+        "income",
+        ["Total Revenue", ("Gross Profit", "Cost Of Revenue"), "Operating Revenue"],
+    ),
     "ebitda": ("income", ["EBITDA", "Normalized EBITDA"]),
     "operating_income": ("income", ["Operating Income", "Total Operating Income As Reported"]),
     "d_and_a": (
@@ -47,6 +62,20 @@ ALIASES: dict[str, tuple[str, list[str]]] = {
 
 # yfinance reports these as negative outflows; we keep positive magnitudes
 NEGATIVE_MAGNITUDE_FIELDS = {"capex"}
+
+# The last revenue alias, read only when nothing better resolves. It can leave
+# out revenue lines, so a series mixing it with total revenue inside one TTM
+# year-over-year comparison biases growth (the 2026-12 drift took TEAM's
+# growth from 26.6 to 21.9 percent). fetch_statements records the alias that
+# resolved in meta["revenue_label"]; a stand-in read is flagged in the data
+# notes, and reconcile_revenue_basis keeps it from being merged with cached
+# quarters on another measure unless the two agree.
+REVENUE_STANDIN = "Operating Revenue"
+# how far apart two revenue readings of one quarter may be and still count as
+# the same measure: the same 1% bar as the backfill gate's
+# MATCH_REL_TOLERANCE, but a separate constant (the two gates compare
+# different sources and may need to move apart)
+STANDIN_REL_TOLERANCE = 0.01
 
 CANONICAL_FIELDS = list(ALIASES)
 
@@ -118,6 +147,38 @@ def _contiguous(cols: list[pd.Timestamp]) -> bool:
     )
 
 
+def _row(src: pd.DataFrame, label: str) -> pd.Series:
+    row = src.loc[label]
+    if isinstance(row, pd.DataFrame):  # duplicated row label
+        row = row.iloc[0]
+    return pd.to_numeric(row, errors="coerce")
+
+
+def resolve_alias(src: pd.DataFrame | None, field: str) -> tuple[pd.Series | None, str | None]:
+    """The first of `field`'s aliases that `src` carries, as (values, label).
+
+    A tuple alias resolves only when the statement carries every row in it,
+    and sums them per column (a quarter missing any part stays NaN). The label
+    names the rows read ("Gross Profit + Cost Of Revenue"); (None, None) when
+    no alias resolves.
+    """
+    if src is None or src.empty:
+        return None, None
+    for alias in ALIASES[field][1]:
+        labels = (alias,) if isinstance(alias, str) else alias
+        if all(label in src.index for label in labels):
+            series = _row(src, labels[0])
+            for label in labels[1:]:
+                series = series + _row(src, label)
+            return series, " + ".join(labels)
+    return None, None
+
+
+def revenue_label(income: pd.DataFrame | None) -> str | None:
+    """Which revenue alias an income statement resolves through, for meta."""
+    return resolve_alias(income, "revenue")[1]
+
+
 def normalize_statements(
     income: pd.DataFrame | None,
     cashflow: pd.DataFrame | None,
@@ -136,22 +197,99 @@ def normalize_statements(
     cols = sorted(columns, reverse=True)
     out = pd.DataFrame(index=CANONICAL_FIELDS, columns=cols, dtype="float64")
 
-    for field, (stmt, aliases) in ALIASES.items():
+    for field, (stmt, _) in ALIASES.items():
         src = sources.get(stmt)
         if src is None or src.empty:
             continue
         src = src.copy()
         src.columns = pd.to_datetime(src.columns)
-        for alias in aliases:
-            if alias in src.index:
-                series = pd.to_numeric(src.loc[alias], errors="coerce")
-                if isinstance(series, pd.DataFrame):  # duplicated row label
-                    series = series.iloc[0]
-                if field in NEGATIVE_MAGNITUDE_FIELDS:
-                    series = series.abs()
-                out.loc[field, series.index.intersection(out.columns)] = series
-                break
+        series, _ = resolve_alias(src, field)
+        if series is None:
+            continue
+        if field in NEGATIVE_MAGNITUDE_FIELDS:
+            series = series.abs()
+        out.loc[field, series.index.intersection(out.columns)] = series
     return out
+
+
+def standin_revenue_gap(fresh: pd.DataFrame, cached: pd.DataFrame | None) -> float | None:
+    """Worst relative gap between fresh and cached revenue over the quarters
+    both carry, as a fraction of the cached value; None when they share none."""
+    if cached is None or "revenue" not in cached.index or "revenue" not in fresh.index:
+        return None
+    new, old = fresh.loc["revenue"], cached.loc["revenue"]
+    gaps = [
+        abs(new[col] / old[col] - 1)
+        for col in new.index.intersection(old.index)
+        if pd.notna(new[col]) and pd.notna(old[col]) and old[col] != 0
+    ]
+    return max(gaps) if gaps else None
+
+
+def reconcile_revenue_basis(
+    ticker: str,
+    fresh: pd.DataFrame,
+    cached: pd.DataFrame | None,
+    cached_meta: dict[str, Any] | None,
+    meta: dict[str, Any],
+    notes: list[str],
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """Keep one revenue measure in the merged series. Returns (fresh, cached)
+    ready for cache.merge_statements and leaves meta["revenue_label"] naming
+    the measure the merged revenue row rests on.
+
+    - No alias resolved: the merge keeps the cached revenue, so its label and
+      any standing refusal carry over.
+    - A stand-in read over cached revenue on another measure is refused unless
+      it agrees with the cached quarters both carry. With no such quarter left
+      (the window holds only quarters an earlier refusal left blank) there is
+      nothing to agree with, so it stays refused. A refused read leaves fresh
+      revenue blank: the merge keeps the cached quarters, newer ones carry no
+      revenue, and scoring anchors on the newest complete quarter or flags
+      insufficient data. meta["revenue_standin_refused"] keeps the worst gap
+      seen, so every read can say why.
+    - A total-revenue read over a stand-in cache drops the cached revenue
+      unless the two agree on the quarters both carry, so TTM growth waits
+      for the history to rebuild (the fiscal-year fallback still applies)
+      instead of spanning both measures.
+    """
+    prior = cached_meta or {}
+    cached_label = prior.get("revenue_label")
+    fresh_label = meta.get("revenue_label")
+    if fresh_label is None:
+        meta["revenue_label"] = cached_label
+        if "revenue_standin_refused" in prior:
+            meta["revenue_standin_refused"] = prior["revenue_standin_refused"]
+        return fresh, cached
+    has_cached = (
+        cached is not None
+        and "revenue" in cached.index
+        and bool(cached.loc["revenue"].notna().any())
+    )
+    if not has_cached or fresh_label == cached_label:
+        return fresh, cached
+    gap = standin_revenue_gap(fresh, cached)
+    agrees = gap is not None and gap <= STANDIN_REL_TOLERANCE
+    if fresh_label == REVENUE_STANDIN:
+        if agrees:
+            return fresh, cached
+        fresh = fresh.copy()
+        fresh.loc["revenue"] = float("nan")
+        meta["revenue_label"] = cached_label
+        meta["revenue_standin_refused"] = (
+            float(gap) if gap is not None else prior.get("revenue_standin_refused")
+        )
+        return fresh, cached
+    if cached_label == REVENUE_STANDIN and not agrees:
+        cached = cached.copy()
+        cached.loc["revenue"] = float("nan")
+        shown = "no quarter in common" if gap is None else f"up to {gap:.1%} apart"
+        notes.append(
+            f"{ticker}: revenue reads {fresh_label} again; dropped the cached "
+            f"{REVENUE_STANDIN} quarters ({shown}) rather than mix the two "
+            "measures, so TTM growth waits for the history to rebuild"
+        )
+    return fresh, cached
 
 
 def sanitize_share_counts(
@@ -405,17 +543,19 @@ def inputs_from_canonical(
 def annual_revenue_from(annual: pd.DataFrame | None) -> dict[str, float]:
     """Fiscal-year revenue keyed by ISO period end, read through the same
     revenue aliases as the quarterly frame so a Yahoo relabel cannot silently
-    drop the growth fallback (MNDY's growth rides on it)."""
-    if annual is None or annual.empty:
+    drop the growth fallback (MNDY's growth rides on it).
+
+    No cache guard is needed here: every fetch replaces the annual series
+    whole instead of merging it with cached years, and one alias resolves for
+    every year, so the series never mixes revenue measures."""
+    series, _ = resolve_alias(annual, "revenue")
+    if series is None:
         return {}
-    for label in ALIASES["revenue"][1]:
-        if label in annual.index:
-            return {
-                pd.to_datetime(col).date().isoformat(): float(val)
-                for col, val in annual.loc[label].items()
-                if pd.notna(val)
-            }
-    return {}
+    return {
+        pd.to_datetime(col).date().isoformat(): float(val)
+        for col, val in series.items()
+        if pd.notna(val)
+    }
 
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, max=20), reraise=True)
@@ -429,7 +569,8 @@ def fetch_statements(ticker: str) -> tuple[pd.DataFrame, dict[str, Any]]:
     import yfinance as yf
 
     t = yf.Ticker(ticker)
-    stmts = normalize_statements(t.quarterly_income_stmt, t.quarterly_cashflow, t.quarterly_balance_sheet)
+    income = t.quarterly_income_stmt
+    stmts = normalize_statements(income, t.quarterly_cashflow, t.quarterly_balance_sheet)
 
     annual_revenue: dict[str, float] = {}
     try:
@@ -484,6 +625,7 @@ def fetch_statements(ticker: str) -> tuple[pd.DataFrame, dict[str, Any]]:
         "company_name": company_name,
         "next_earnings": next_earnings,
         "annual_revenue": annual_revenue,
+        "revenue_label": revenue_label(income),
         "source": "yfinance",
     }
     return stmts, meta
@@ -524,6 +666,11 @@ def get_fundamentals(ticker: str, force_refresh: bool = False) -> tuple[Fundamen
         # over the weekly window
         and cached_df is not None
         and "basic_shares" in cached_df.index
+        # and for revenue_label (2026-12-12 revenue alias fix): a cache
+        # written before it refetches once, which also repairs the quarters
+        # the Operating Revenue fallback wrote while they are still inside
+        # Yahoo's served window (fresh values win the merge)
+        and "revenue_label" in (cached_meta or {})
     )
     if fresh and earnings_refetch_due((cached_meta or {}).get("next_earnings"), date.today()):
         fresh = False
@@ -533,7 +680,10 @@ def get_fundamentals(ticker: str, force_refresh: bool = False) -> tuple[Fundamen
     else:
         try:
             fresh_df, meta = fetch_statements(ticker)
-            df = cache.merge_statements(cached_df, fresh_df)
+            fresh_df, base_df = reconcile_revenue_basis(
+                ticker, fresh_df, cached_df, cached_meta, meta, notes
+            )
+            df = cache.merge_statements(base_df, fresh_df)
             for carry in ("market_cap", "shares_outstanding", "company_name"):
                 if meta.get(carry) is None and cached_meta:
                     meta[carry] = cached_meta.get(carry)
@@ -571,6 +721,22 @@ def inputs_from_frame(
     counts at read time. Shared by the run and the bench screen, so a screened
     candidate is read exactly the way a cached name is."""
     df = sanitize_share_counts(ticker, df, (meta or {}).get("shares_outstanding"), notes)
+    if (meta or {}).get("revenue_label") == REVENUE_STANDIN:
+        # flagged on every read, not only the refetch, for as long as the
+        # cached series rests on the stand-in
+        notes.append(
+            f"{ticker}: revenue read from Yahoo's {REVENUE_STANDIN} row (neither "
+            "Total Revenue nor Gross Profit + Cost Of Revenue was served); it can "
+            "leave out some revenue lines, so margins may read high"
+        )
+    if "revenue_standin_refused" in (meta or {}):
+        gap = (meta or {})["revenue_standin_refused"]
+        shown = "" if gap is None else f", up to {gap:.1%} off"
+        notes.append(
+            f"{ticker}: Yahoo serves revenue only as {REVENUE_STANDIN}, which "
+            f"disagrees with the cached total revenue{shown}; quarters after the "
+            "cached ones carry no revenue rather than mix the two measures"
+        )
     annual_revenue = {
         date.fromisoformat(k): v for k, v in (meta or {}).get("annual_revenue", {}).items()
     }
