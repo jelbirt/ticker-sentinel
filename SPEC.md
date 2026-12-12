@@ -351,7 +351,7 @@ written from observed rounds rather than guessed up front. From refresh #3 the
 checklist adds the decision on automating proposal drafting against this rubric
 vs staying manual.
 
-**Working rubric (as of round 17):**
+**Working rubric (as of round 18):**
 - Act on **decay-gate hit counts**, not on composite deltas. A name with 0 gate
   hits has not shown persistent decay however far its composite moved. But read
   a zero for what it is: the gate needs `r40_trend` below
@@ -565,6 +565,13 @@ vs staying manual.
   log data/cache`), not by the report date, and when a name's cached
   `next_earnings` jumps to next year with the old quarter still newest,
   expect the step about a week after that fetch.
+- **A step with the newest column unchanged is a source change, not a
+  report (round 18).** When a fundamental step lands with the parquet's
+  newest quarter the same, the source revised or relabelled history: diff
+  the parquet against its previous commit (`git show {sha}:data/cache/{T}.parquet`)
+  before reading it as business or counting it toward a level streak.
+  Round 18's five steps were Yahoo dropping "Total Revenue" for
+  "Operating Revenue", which TEAM's step put into the bottom 3.
 
 **Round 1 (issue #6, 2026-08-15, window 2026-08-11 to 2026-08-15, 5 runs):**
 - Outcome: no changes. DDOG held (0 of 5 gate hits, drop was composite-only,
@@ -1631,6 +1638,98 @@ recorded 2026-11-14 with round 13):**
   the pending October quarters under the bottom 3. What was noise: change
   activity (score 25, revisions 17, trend state 15, rank 11) and the
   technical rally.
+
+**Round 18 (issue #62, 2026-12-12, window 2026-12-08 to 2026-12-12, 5 runs):**
+- Outcome: one swap: GTLB out (demoted to the bench, still shadow-scored
+  and keeps its cache) and KVYO in. Every daily-report and weekly-refresh
+  run succeeded, but each scheduled run started 11.5 to 16.7 hours after
+  its 05:23 UTC slot (16:53 UTC on 12-08 to 22:07 on 12-11). The 12-11 run
+  started after the 16:30 New York cutoff and read the 12-11 bar, the same
+  one the 12-12 run read, so no run in the window ended on the 12-10 bar.
+  PR #63 replaces the cron with an hourly heartbeat for this.
+- Source defect: Yahoo no longer returns a "Total Revenue" row, quarterly
+  or annual, for any configured name, and the alias layer falls back to
+  "Operating Revenue". The two are equal for 23 names and lower for five
+  (mean gap over the 5 overlapping quarters): ADSK 5.5 percent, TEAM 4.6,
+  RBRK 4.1, IOT 1.8 and APPF 1.4. The old cached values match reported
+  revenue (TEAM's 2025-09-30 quarter was 1432.6M and is now 1374.5M). Each
+  weekly refetch replaced only the 5 quarters Yahoo returns, so these
+  caches now mix the two definitions inside the year-over-year comparison,
+  and growth fell with no new quarter: TEAM 26.6 to 21.9 percent, IOT 29.5
+  to 27.9, ADSK 17.9 to 13.0, APPF 20.0 to 18.8, RBRK 42.4 to 38.2. Owner
+  decision (2026-12-12): fix it in its own PR (branch `revenue-alias-fix`);
+  this record carries both readings, and round 19 settles which streak
+  count to adopt.
+- Level table: TEAM (27.0, `r40_fcf` 47.2, `r40_sbc_adj` 22.7, 1st
+  window), both SBC tiers, `r40_trend` 0.020; GTLB (30.7, 43.2 and 21.4,
+  4th consecutive bottom-3 window, windows 15 to 18), both SBC tiers,
+  `r40_trend` 0.101 live, qualifies; IOT (31.9, 42.0 and 23.8, 2nd window,
+  17 and 18), the first SBC tier, `r40_trend` 0.004. Bottom 3 on 12-12:
+  TEAM 27.0, GTLB 30.7, IOT 31.9. With the revenue fallback backed out
+  (TEAM 36.2 and IOT 35.0, their 12-11 scores) it is GTLB 30.7, SNOW 33.3,
+  IOT 35.0. GTLB qualifies on either reading. As reported, TEAM stands at 1
+  of 3, IOT at 2 of 3 and SNOW back at 0; backed out, SNOW and IOT are both
+  at 2 of 3 and TEAM at 0.
+- Replacement: KVYO (35.8, growth 27.0 percent, `r40_fcf` 41.6,
+  `r40_trend` -0.047 live, no flags), shadow-scored on every run since
+  12-02, so eligible from this window. With GTLB out, the tail is SNOW's
+  33.3 as reported (TEAM 27.0, IOT 31.9, SNOW 33.3) and HUBS's 35.7 with
+  the fallback backed out (SNOW 33.3, IOT 35.0, HUBS 35.7). KVYO clears
+  both, by 2.5 and by 0.14, so the pick does not depend on the reading. No
+  other growth-tier name clears either tail (S 0.0, ZS 16.7, ESTC 18.6,
+  RBRK 22.8, 27.3 before the fallback); fallback-tier ZM 33.8 clears only
+  the as-reported tail, and WDAY 24.1 and OKTA 23.1 neither. KVYO enters
+  16th of 20 on the fundamental leg. Its cache holds 16 quarters
+  (2022-12-31 to 2026-09-30) since the ce97220 apply, so no backfill is
+  needed, and its live Operating Revenue equals the cached revenue on all 5
+  overlapping quarters, so the fallback will not step it. Next report
+  2027-02-09.
+- Boundary: no fundamental step on the 12-08 boundary run. Six steps in the
+  window, none of them a report (the newest column did not change for any):
+  APPF 55.5 to 43.5 (12-09), RBRK 27.3 to 22.8 on the bench (12-09), ADSK
+  73.6 to 66.1 (12-10), IOT 35.0 to 31.9 and TEAM 36.2 to 27.0 (12-12), all
+  the revenue fallback (ADSK also took EBITDA revisions); NET 39.7 to 49.7
+  (12-11) is a Yahoo EBITDA revision (the 2026-06-30 quarter went from
+  -99.5M to +51.2M). Method 2 on every run; no apply. No October quarter
+  posted: GTLB, OKTA, MDB, ADSK and WDAY (fetched 12-10), ZM (12-09), SNOW
+  (12-11), GWRE, IOT and S (12-12) all refetched with 2026-07-31 still
+  newest. The next weekly refetch comes 7 days after each fetch
+  (`is_fresh` compares timestamps), so from 12-16 to 12-19, a day later
+  for any name whose next run starts earlier in the day than its last
+  fetch, as runs will under PR #63.
+- Attribution: a software selloff on the technical leg. APPF -33.2 (F
+  -12.0, T -65.0), IOT -25.0 (F -3.1, T -58.0), CRWD -23.7 (T -59.2), GTLB
+  -23.5 (T -58.8) and NET -22.2 (F +10.0, T -70.5) went from `uptrend` to
+  `mixed`; ADSK -18.4 (F -7.5, T -34.7) and TEAM -5.5 (F -9.2) turned
+  `downtrend`; DT -5.9 (T -14.7). SHOP rose 16.5 (T +41.2, `mixed` to
+  `uptrend`). IGV fell 2.1 percent on 12-07, rose 3.9 on 12-08, then fell
+  1.4, 3.5 and 0.7 on 12-09 to 12-11 (QQQ -3.2 on 12-10).
+- Bench: WDAY 24.1, ZM 33.8, S 0.0, ESTC 18.6, ZS 16.7, OKTA 23.1, RBRK
+  22.8 and GTLB 30.7 (joins with this round) on the fundamental leg. Against
+  the next outgoing name, IOT or TEAM, the tail is 35.7 and 0 eligible
+  names clear it (the replay below), so a qualifier in round 19 would call
+  for the screen.
+- Deterioration watch: 12 listings in 5 runs (0, 1, 2, 4, 5). DT 3 (12-10
+  to 12-12; estimate cuts, 6 down vs 0 up, and short interest up 22
+  percent), APPF 3 (12-09, 12-11, 12-12; a 23.5 one-run drop on 12-11),
+  TEAM 2 (broke into downtrend on 12-11), CRWD 2 (a 23.7 drop and short
+  interest up 35 percent), ADSK 1, GTLB 1 (12-12; 25 down vs 0 up).
+- LLM tone (PR #39): 1 rejection in 25 calls (12-11, a narrative that
+  dropped digest ticker APPF), down from 3 in round 17.
+- Decay gate: 0 hits. The lowest live `r40_trend` in the universe is DT
+  0.003 (then IOT 0.004, NOW 0.007); on the bench RBRK -0.054, KVYO -0.047,
+  S -0.033, ZS -0.018 and OKTA -0.006, all against -0.10. Coverage 18 of
+  20 live (MNDY, SHOP still in warm-up).
+- Automate-vs-manual: stay manual.
+- Watch items for round 19: KVYO's first window on the watchlist and
+  GTLB's first on the bench. The revenue fix PR, and which streak count
+  round 19 adopts: backed out, SNOW and IOT both reach 3 of 3 if they hold
+  a bottom slot on 12-19 (one swap per round, and the bench has no name
+  that clears). The October quarters, from the 12-16 to 12-19 refetches.
+  The tone rejection count.
+- What mattered: the revenue-row fallback behind five fundamental steps,
+  and KVYO's eligibility. What was noise: change activity (score 16, short
+  interest 10, trend state 10) and the technical selloff.
 
 **What the digest carries as of 2026-08-16** (branch `rotation-evidence`,
 answering round-1 gaps 1 and 2 and preparing the refresh #3 decision):
