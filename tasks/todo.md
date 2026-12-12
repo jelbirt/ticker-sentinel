@@ -23,28 +23,10 @@ made every second merge conflict here.
   chain (its UTC-day gate could skip the digest). Touches the three
   workflows, `src/sentinel/heartbeat.py`, `run.py` `_run_type`, docs; not
   `data/cache/`.
-- Owner gate: merge on a Sunday or Monday (on a slot day after its cron run,
+- Owner gate: merge on a Sunday or Monday UTC (from 7pm ET Saturday; on a
+  slot day after its cron run,
   the first tick redispatches the day: one duplicate email). After merge,
   `gh workflow run heartbeat.yml` checks one tick.
-- `rotation-round-18` (opened 2026-12-12, PR #64, worktree
-  `../ticker-sentinel.rotation-round-18`): refresh #18 (issue #62). Swap
-  GTLB out (4th bottom-3 window, fundamental 30.7) for KVYO (35.8, growth
-  27.0 percent, first full window done). Record carries both readings of
-  the streaks while the revenue-row fallback (Yahoo dropped "Total
-  Revenue") is fixed in its own PR. Touches `SPEC.md` and
-  `config/watchlist.yaml` only.
-- Owner gate after merge: none (KVYO's cache already holds 16 quarters).
-- `claude/revenue-alias-fix-4ee6e7` (opened 2026-12-12, PR #65, worktree
-  `.claude/worktrees/revenue-alias-fix-4ee6e7`): Yahoo dropped the "Total
-  Revenue" row and the alias fell back to Operating Revenue (1 to 7 percent
-  low for ADSK, TEAM, RBRK, IOT, APPF). Revenue now reads Gross Profit +
-  Cost Of Revenue; Operating Revenue is a flagged last resort checked
-  against the cache. Touches `src/sentinel/data/fundamentals.py`, tests,
-  one `PROJECT_PLAN.md` paragraph; not `data/cache/`.
-- Owner gate after merge: nothing to run. The bot's first scheduled run
-  after merge refetches and repairs the five caches; it must land before
-  2027-01-28 (APPF's report). Then run the PR body's read-only check
-  against `b1d385c`: every line should read 0.00%.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
@@ -61,6 +43,21 @@ made every second merge conflict here.
   relation instead.
 
 ## Done
+- `claude/revenue-alias-fix-4ee6e7` (2026-12-12, merged as PR #65,
+  worktree torn down): Yahoo stopped serving the "Total Revenue" row for
+  all 28 configured names and the alias fell back to Operating Revenue (1
+  to 7 percent low for ADSK, TEAM, RBRK, IOT, APPF). Revenue now reads Gross
+  Profit + Cost Of Revenue (matched the cached totals on all 140 overlapping
+  quarters); Operating Revenue is a flagged last resort reconciled against
+  the cache in both directions. The cache repairs itself: an entry without
+  `revenue_label` refetches once on the next real run. No apply.
+- `rotation-round-18` (2026-12-12, merged as PR #64, worktree torn down):
+  refresh #18 (issue #62). GTLB out to the bench (4th consecutive bottom-3
+  window, fundamental 30.7) and KVYO in (35.8, growth 27.0 percent, first
+  full window done), clearing the tail on either reading of the revenue
+  defect (33.3 as reported, 35.7 backed out). KVYO's cache already held 16
+  quarters, so no backfill apply. SPEC 7.0.1 gains a rubric line: a step
+  with the newest column unchanged is a source change.
 - `rotation-round-17` (2026-12-06, merged as PR #61, worktree torn down):
   refresh #17 (issue #59), the first round worked through the
   `weekly-refresh` skill. No changes: GTLB qualified at 3 of 3, but no
@@ -376,7 +373,7 @@ made every second merge conflict here.
 ## Next gates (owner)
 - Weekly watchlist candidate refresh: live since 2026-08-15. A digest issue
   opens Saturdays (label `watchlist-refresh`, owner-assigned); do the refresh
-  from the issue. Bench: WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, KVYO (a structured `bench:`
+  from the issue. Bench: WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, GTLB (a structured `bench:`
   key in watchlist.yaml). Calibration complete: rounds 1-5 (issues #6, #22, #24, #25, #26)
   all closed with no changes; the option-3 decision (2026-08-31, SPEC 7.0.1
   round 3) is STAY MANUAL, reaffirmed 2026-09-17 (round 5: 14 of 20
@@ -410,14 +407,22 @@ made every second merge conflict here.
   out for ZETA, then RBRK out for GWRE; KVYO joined the bench (apply
   `ce97220`). Round 17 (issue #59, 2026-12-06, PR #61) made no changes: GTLB
   qualified at 3 of 3, but KVYO, the only bench name that clears behind it,
-  was still in its first window. Standing watch items for refresh #18 (Sat
-  2026-12-12): KVYO's first full window and whether it still clears behind
-  GTLB; the October quarters, which can first step on the weekly refetch
-  (GTLB, SNOW, OKTA, MDB, ADSK, WDAY and ZM inside round 18's window; GWRE,
-  IOT and S on 12-12 only if that run starts after 14:31 UTC, otherwise
-  round 19), where a GTLB step can end its streak and a SNOW or IOT step
-  moves KVYO's 0.14 margin; SNOW and IOT reach 2 of 3 if they stay in the
-  bottom 3 (SNOW counted as the digest counts); the LLM tone rejection
-  count.
+  was still in its first window. Round 18 (issue #62, 2026-12-12, PR #64) swapped GTLB out for KVYO;
+  the same day PR #65 fixed the revenue source (Yahoo dropped "Total
+  Revenue"; five steps that week were that fallback, not business).
+  Standing watch items for refresh #19 (Sat 2026-12-19): KVYO's first
+  window on the watchlist and GTLB's first on the bench. The revenue
+  repair: no cache entry has `revenue_label` yet, so the next real run
+  (Tue 12-15) refetches all 28 names; ADSK, TEAM, RBRK, IOT and APPF step
+  back up with the newest column unchanged (the repair, not business), and
+  the PR #65 read-only check against `b1d385c` should then read 0.00% on
+  every line (must land before APPF reports 2027-01-28). Which streak count
+  round 19 adopts: backed out, SNOW and IOT both reach 3 of 3 if they hold
+  a bottom slot on 12-19, one swap per round, and no eligible bench name
+  clears the 35.7 tail, so a qualifier calls for the screen. The October
+  quarters: any posted by 12-15 land with that full refetch, which also
+  moves every name's weekly refetch to about 12-22. The LLM tone rejection
+  count. PR #63 (heartbeat) still open: merge after 00:00 UTC on a Sunday
+  or Monday.
 - (done) First scheduled run after merge created `data/cache/run_history.json`
   on 2026-08-07; change detection live since 2026-08-08.
