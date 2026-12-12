@@ -68,11 +68,13 @@ NEGATIVE_MAGNITUDE_FIELDS = {"capex"}
 # year-over-year comparison biases growth (the 2026-12 drift took TEAM's
 # growth from 26.6 to 21.9 percent). fetch_statements records the alias that
 # resolved in meta["revenue_label"]; a stand-in read is flagged in the data
-# notes, and refused at merge time when it disagrees with the cached quarters
-# it overlaps.
+# notes, and reconcile_revenue_basis keeps it from being merged with cached
+# quarters on another measure unless the two agree.
 REVENUE_STANDIN = "Operating Revenue"
-# the tolerance the backfill gate (sentinel.backfill) uses to call two
-# revenue readings of one quarter a match
+# how far apart two revenue readings of one quarter may be and still count as
+# the same measure: the same 1% bar as the backfill gate's
+# MATCH_REL_TOLERANCE, but a separate constant (the two gates compare
+# different sources and may need to move apart)
 STANDIN_REL_TOLERANCE = 0.01
 
 CANONICAL_FIELDS = list(ALIASES)
@@ -224,39 +226,70 @@ def standin_revenue_gap(fresh: pd.DataFrame, cached: pd.DataFrame | None) -> flo
     return max(gaps) if gaps else None
 
 
-def guard_standin_revenue(
+def reconcile_revenue_basis(
     ticker: str,
     fresh: pd.DataFrame,
     cached: pd.DataFrame | None,
     cached_meta: dict[str, Any] | None,
     meta: dict[str, Any],
     notes: list[str],
-) -> pd.DataFrame:
-    """Refuse a stand-in revenue read that disagrees with the cached quarters
-    it overlaps, before the two are merged.
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """Keep one revenue measure in the merged series. Returns (fresh, cached)
+    ready for cache.merge_statements and leaves meta["revenue_label"] naming
+    the measure the merged revenue row rests on.
 
-    A refused read leaves fresh revenue blank, so the merge keeps the cached
-    total-revenue quarters and newer quarters carry no revenue: scoring then
-    anchors on the newest complete quarter (or flags insufficient data)
-    instead of comparing two revenue definitions. meta takes the cached label
-    back, since the merged revenue row is the cache's. A read that agrees, or
-    has nothing to agree with, passes through and is flagged at read time.
+    - No alias resolved: the merge keeps the cached revenue, so its label and
+      any standing refusal carry over.
+    - A stand-in read over cached revenue on another measure is refused unless
+      it agrees with the cached quarters both carry. With no such quarter left
+      (the window holds only quarters an earlier refusal left blank) there is
+      nothing to agree with, so it stays refused. A refused read leaves fresh
+      revenue blank: the merge keeps the cached quarters, newer ones carry no
+      revenue, and scoring anchors on the newest complete quarter or flags
+      insufficient data. meta["revenue_standin_refused"] keeps the worst gap
+      seen, so every read can say why.
+    - A total-revenue read over a stand-in cache drops the cached revenue
+      unless the two agree on the quarters both carry, so TTM growth waits
+      for the history to rebuild (the fiscal-year fallback still applies)
+      instead of spanning both measures.
     """
-    if meta.get("revenue_label") != REVENUE_STANDIN:
-        return fresh
-    gap = standin_revenue_gap(fresh, cached)
-    if gap is None or gap <= STANDIN_REL_TOLERANCE:
-        return fresh
-    fresh = fresh.copy()
-    fresh.loc["revenue"] = float("nan")
-    meta["revenue_label"] = (cached_meta or {}).get("revenue_label")
-    notes.append(
-        f"{ticker}: Yahoo served revenue only as {REVENUE_STANDIN}, up to "
-        f"{gap:.1%} off the cached total revenue for the same quarters; kept "
-        "the cached quarters and left newer ones without revenue rather than "
-        "mix the two measures"
+    prior = cached_meta or {}
+    cached_label = prior.get("revenue_label")
+    fresh_label = meta.get("revenue_label")
+    if fresh_label is None:
+        meta["revenue_label"] = cached_label
+        if "revenue_standin_refused" in prior:
+            meta["revenue_standin_refused"] = prior["revenue_standin_refused"]
+        return fresh, cached
+    has_cached = (
+        cached is not None
+        and "revenue" in cached.index
+        and bool(cached.loc["revenue"].notna().any())
     )
-    return fresh
+    if not has_cached or fresh_label == cached_label:
+        return fresh, cached
+    gap = standin_revenue_gap(fresh, cached)
+    agrees = gap is not None and gap <= STANDIN_REL_TOLERANCE
+    if fresh_label == REVENUE_STANDIN:
+        if agrees:
+            return fresh, cached
+        fresh = fresh.copy()
+        fresh.loc["revenue"] = float("nan")
+        meta["revenue_label"] = cached_label
+        meta["revenue_standin_refused"] = (
+            float(gap) if gap is not None else prior.get("revenue_standin_refused")
+        )
+        return fresh, cached
+    if cached_label == REVENUE_STANDIN and not agrees:
+        cached = cached.copy()
+        cached.loc["revenue"] = float("nan")
+        shown = "no quarter in common" if gap is None else f"up to {gap:.1%} apart"
+        notes.append(
+            f"{ticker}: revenue reads {fresh_label} again; dropped the cached "
+            f"{REVENUE_STANDIN} quarters ({shown}) rather than mix the two "
+            "measures, so TTM growth waits for the history to rebuild"
+        )
+    return fresh, cached
 
 
 def sanitize_share_counts(
@@ -647,10 +680,10 @@ def get_fundamentals(ticker: str, force_refresh: bool = False) -> tuple[Fundamen
     else:
         try:
             fresh_df, meta = fetch_statements(ticker)
-            fresh_df = guard_standin_revenue(
+            fresh_df, base_df = reconcile_revenue_basis(
                 ticker, fresh_df, cached_df, cached_meta, meta, notes
             )
-            df = cache.merge_statements(cached_df, fresh_df)
+            df = cache.merge_statements(base_df, fresh_df)
             for carry in ("market_cap", "shares_outstanding", "company_name"):
                 if meta.get(carry) is None and cached_meta:
                     meta[carry] = cached_meta.get(carry)
@@ -695,6 +728,14 @@ def inputs_from_frame(
             f"{ticker}: revenue read from Yahoo's {REVENUE_STANDIN} row (neither "
             "Total Revenue nor Gross Profit + Cost Of Revenue was served); it can "
             "leave out some revenue lines, so margins may read high"
+        )
+    if "revenue_standin_refused" in (meta or {}):
+        gap = (meta or {})["revenue_standin_refused"]
+        shown = "" if gap is None else f", up to {gap:.1%} off"
+        notes.append(
+            f"{ticker}: Yahoo serves revenue only as {REVENUE_STANDIN}, which "
+            f"disagrees with the cached total revenue{shown}; quarters after the "
+            "cached ones carry no revenue rather than mix the two measures"
         )
     annual_revenue = {
         date.fromisoformat(k): v for k, v in (meta or {}).get("annual_revenue", {}).items()

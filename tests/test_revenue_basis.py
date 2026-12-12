@@ -21,8 +21,8 @@ from sentinel.data import fundamentals as fnd
 from sentinel.data.fundamentals import (
     REVENUE_STANDIN,
     annual_revenue_from,
-    guard_standin_revenue,
     normalize_statements,
+    reconcile_revenue_basis,
     revenue_label,
     standin_revenue_gap,
 )
@@ -114,39 +114,94 @@ class TestStandinGap:
         assert standin_revenue_gap(fresh, cached) == approx(0.0)
 
 
-class TestGuardStandinRevenue:
-    def _run(self, fresh_rev, cached_rev, label=REVENUE_STANDIN, cached_label="Total Revenue"):
-        fresh = make_canonical({"revenue": fresh_rev})
-        cached = None if cached_rev is None else make_canonical({"revenue": cached_rev})
+class TestReconcileRevenueBasis:
+    def _run(self, fresh_rev, cached_rev, label=REVENUE_STANDIN, cached_meta=None):
+        fresh = make_canonical({"revenue": fresh_rev}, n_quarters=4)
+        cached = None if cached_rev is None else make_canonical({"revenue": cached_rev}, n_quarters=4)
+        if cached_meta is None:
+            cached_meta = {"revenue_label": "Total Revenue"}
         meta = {"revenue_label": label}
         notes: list[str] = []
-        out = guard_standin_revenue(
-            "X", fresh, cached, {"revenue_label": cached_label}, meta, notes
-        )
-        return out, meta, notes
+        out, base = reconcile_revenue_basis("X", fresh, cached, cached_meta, meta, notes)
+        return out, base, meta, notes
 
     def test_same_measure_passes_untouched(self):
-        out, meta, notes = self._run([90.0, 90.0], [100.0, 100.0], label=DERIVED)
+        out, base, meta, notes = self._run([90.0, 90.0], [100.0, 100.0], label=DERIVED)
         assert list(out.loc["revenue", out.columns[:2]]) == approx([90.0, 90.0])
-        assert meta["revenue_label"] == DERIVED and notes == []
+        assert list(base.loc["revenue", base.columns[:2]]) == approx([100.0, 100.0])
+        assert meta == {"revenue_label": DERIVED} and notes == []
+
+    def test_cache_written_before_the_label_existed_passes_untouched(self):
+        out, base, meta, notes = self._run([90.0, 90.0], [100.0, 100.0], label=DERIVED, cached_meta={})
+        assert list(base.loc["revenue", base.columns[:2]]) == approx([100.0, 100.0])
+        assert meta == {"revenue_label": DERIVED} and notes == []
 
     def test_agreeing_standin_passes(self):
         # 23 of the 28 names: Operating Revenue equals total revenue
-        out, meta, notes = self._run([100.5, 99.5], [100.0, 100.0])
+        out, _, meta, notes = self._run([100.5, 99.5], [100.0, 100.0])
         assert list(out.loc["revenue", out.columns[:2]]) == approx([100.5, 99.5])
-        assert meta["revenue_label"] == REVENUE_STANDIN and notes == []
+        assert meta == {"revenue_label": REVENUE_STANDIN} and notes == []
 
-    def test_standin_with_nothing_to_check_passes(self):
-        out, meta, notes = self._run([95.0, 95.0], None)
+    def test_standin_with_no_cached_revenue_passes(self):
+        out, _, meta, notes = self._run([95.0, 95.0], None)
         assert list(out.loc["revenue", out.columns[:2]]) == approx([95.0, 95.0])
-        assert meta["revenue_label"] == REVENUE_STANDIN and notes == []
+        assert meta == {"revenue_label": REVENUE_STANDIN} and notes == []
 
     def test_disagreeing_standin_is_refused(self):
-        out, meta, notes = self._run([95.0, 95.0], [100.0, 100.0])
+        out, base, meta, notes = self._run([95.0, 95.0], [100.0, 100.0])
         assert out.loc["revenue"].isna().all()
+        assert list(base.loc["revenue", base.columns[:2]]) == approx([100.0, 100.0])
         assert meta["revenue_label"] == "Total Revenue"  # the merged row is the cache's
-        assert len(notes) == 1 and "5.0%" in notes[0]
+        assert meta["revenue_standin_refused"] == approx(0.05)
+        assert notes == []  # said at read time, on every read
+
+    def test_refusal_stands_once_the_window_holds_only_refused_quarters(self):
+        # the newest two cached quarters were left blank by an earlier refusal
+        prior = {"revenue_label": DERIVED, "revenue_standin_refused": 0.05}
+        out, _, meta, _ = self._run([95.0, 95.0], [np.nan, np.nan, 100.0, 100.0], cached_meta=prior)
+        assert out.loc["revenue"].isna().all()
+        assert meta["revenue_label"] == DERIVED
+        assert meta["revenue_standin_refused"] == approx(0.05)
+
+    def test_standin_with_nothing_left_to_agree_with_is_refused(self):
+        out, _, meta, _ = self._run([95.0, 95.0], [np.nan, np.nan, 100.0, 100.0])
+        assert out.loc["revenue"].isna().all()
+        assert "revenue_standin_refused" in meta and meta["revenue_standin_refused"] is None
+
+    def test_refusal_clears_once_total_revenue_is_served_again(self):
+        prior = {"revenue_label": DERIVED, "revenue_standin_refused": 0.05}
+        out, _, meta, notes = self._run([101.0, 101.0], [np.nan, np.nan, 100.0, 100.0], label=DERIVED, cached_meta=prior)
+        assert list(out.loc["revenue", out.columns[:2]]) == approx([101.0, 101.0])
+        assert meta == {"revenue_label": DERIVED} and notes == []
+
+    def test_unresolved_read_keeps_the_cached_label_and_refusal(self):
+        prior = {"revenue_label": REVENUE_STANDIN}
+        _, _, meta, _ = self._run([np.nan], [100.0], label=None, cached_meta=prior)
+        assert meta == {"revenue_label": REVENUE_STANDIN}
+        prior = {"revenue_label": DERIVED, "revenue_standin_refused": 0.05}
+        _, _, meta, _ = self._run([np.nan], [100.0], label=None, cached_meta=prior)
+        assert meta == prior
+
+    def test_total_read_over_a_disagreeing_standin_cache_drops_it(self):
+        prior = {"revenue_label": REVENUE_STANDIN}
+        out, base, meta, notes = self._run([100.0, 100.0], [95.0, 95.0, 95.0, 95.0], label=DERIVED, cached_meta=prior)
+        assert list(out.loc["revenue", out.columns[:2]]) == approx([100.0, 100.0])
+        assert base.loc["revenue"].isna().all()
+        assert meta == {"revenue_label": DERIVED}
+        assert len(notes) == 1 and "up to 5.3% apart" in notes[0]
         assert not any(d in notes[0] for d in DASHES)
+
+    def test_total_read_over_an_agreeing_standin_cache_keeps_it(self):
+        prior = {"revenue_label": REVENUE_STANDIN}
+        _, base, _, notes = self._run([100.0, 100.0], [99.5] * 4, label=DERIVED, cached_meta=prior)
+        assert list(base.loc["revenue"]) == approx([99.5] * 4)
+        assert notes == []
+
+    def test_total_read_over_a_standin_cache_it_cannot_check_drops_it(self):
+        prior = {"revenue_label": REVENUE_STANDIN}
+        _, base, _, notes = self._run([100.0, 100.0], [np.nan, np.nan, 95.0, 95.0], label=DERIVED, cached_meta=prior)
+        assert base.loc["revenue"].isna().all()
+        assert len(notes) == 1 and "no quarter in common" in notes[0]
 
 
 def _frame(revenue: list[float], n: int) -> pd.DataFrame:
@@ -229,11 +284,30 @@ class TestStandinEndToEnd:
         assert np.isnan(saved.loc["revenue"].iloc[0])  # the new quarter waits
         assert list(saved.loc["revenue"].iloc[1:]) == approx(totals)
         assert meta["revenue_label"] == "Total Revenue"
-        assert any("rather than mix the two measures" in n for n in notes)
+        assert meta["revenue_standin_refused"] == approx(0.05)
+        refused = [n for n in notes if "rather than mix the two measures" in n]
+        assert len(refused) == 1 and "5.0%" in refused[0]
+        assert not any(d in refused[0] for d in DASHES)
         assert not any("revenue read from" in n for n in notes)
         # scored on the newest quarter with total revenue, and says so
         assert inputs.statement_date == saved.columns[1].date()
         assert any("incomplete at the source" in n for n in notes)
+
+        _, notes = fnd.get_fundamentals("X")  # served from cache, still explained
+        assert calls == ["X"]
+        assert any("rather than mix the two measures" in n for n in notes)
+
+        # later the window holds only the refused quarter: nothing left to
+        # agree with, and the stand-in still stays out
+        only_refused = fresh.iloc[:, :1]
+        monkeypatch.setattr(
+            fnd, "fetch_statements", _fetch_returning(only_refused, REVENUE_STANDIN, calls)
+        )
+        fnd.get_fundamentals("X", force_refresh=True)
+        saved, meta = cache.load("X")
+        assert np.isnan(saved.loc["revenue"].iloc[0])
+        assert meta["revenue_label"] == "Total Revenue"
+        assert meta["revenue_standin_refused"] == approx(0.05)
 
     def test_standin_without_history_is_kept_and_flagged_on_every_read(self, root, monkeypatch):
         fresh = _frame([100.0] * 8, 8)
