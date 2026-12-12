@@ -570,8 +570,8 @@ vs staying manual.
   newest quarter the same, the source revised or relabelled history: diff
   the parquet against its previous commit (`git show {sha}:data/cache/{T}.parquet`)
   before reading it as business or counting it toward a level streak.
-  Round 18's five steps were Yahoo dropping "Total Revenue" for
-  "Operating Revenue", which TEAM's step put into the bottom 3.
+  Five of round 18's six steps were Yahoo dropping "Total Revenue" for
+  "Operating Revenue"; TEAM's put TEAM into the bottom 3.
 
 **Round 1 (issue #6, 2026-08-15, window 2026-08-11 to 2026-08-15, 5 runs):**
 - Outcome: no changes. DDOG held (0 of 5 gate hits, drop was composite-only,
@@ -1648,16 +1648,18 @@ recorded 2026-11-14 with round 13):**
   one the 12-12 run read, so no run in the window ended on the 12-10 bar.
   PR #63 replaces the cron with an hourly heartbeat for this.
 - Source defect: Yahoo no longer returns a "Total Revenue" row, quarterly
-  or annual, for any configured name, and the alias layer falls back to
+  or annual, for any of the 28 configured names (checked live), and the
+  alias layer falls back to
   "Operating Revenue". The two are equal for 23 names and lower for five
   (mean gap over the 5 overlapping quarters): ADSK 5.5 percent, TEAM 4.6,
-  RBRK 4.1, IOT 1.8 and APPF 1.4. The old cached values match reported
-  revenue (TEAM's 2025-09-30 quarter was 1432.6M and is now 1374.5M). Each
+  RBRK 4.1, IOT 1.8 and APPF 1.4. The earlier cached values were the
+  "Total Revenue" figures (TEAM's 2025-09-30 quarter was 1432.6M and is
+  now 1374.5M). Each
   weekly refetch replaced only the 5 quarters Yahoo returns, so these
   caches now mix the two definitions inside the year-over-year comparison,
   and growth fell with no new quarter: TEAM 26.6 to 21.9 percent, IOT 29.5
   to 27.9, ADSK 17.9 to 13.0, APPF 20.0 to 18.8, RBRK 42.4 to 38.2. Owner
-  decision (2026-12-12): fix it in its own PR (branch `revenue-alias-fix`);
+  decision (2026-12-12): fix it in its own PR (in progress at this round);
   this record carries both readings, and round 19 settles which streak
   count to adopt.
 - Level table: TEAM (27.0, `r40_fcf` 47.2, `r40_sbc_adj` 22.7, 1st
@@ -1688,9 +1690,10 @@ recorded 2026-11-14 with round 13):**
   window, none of them a report (the newest column did not change for any):
   APPF 55.5 to 43.5 (12-09), RBRK 27.3 to 22.8 on the bench (12-09), ADSK
   73.6 to 66.1 (12-10), IOT 35.0 to 31.9 and TEAM 36.2 to 27.0 (12-12), all
-  the revenue fallback (ADSK also took EBITDA revisions); NET 39.7 to 49.7
-  (12-11) is a Yahoo EBITDA revision (the 2026-06-30 quarter went from
-  -99.5M to +51.2M). Method 2 on every run; no apply. No October quarter
+  the revenue fallback; NET 39.7 to 49.7 (12-11) is a Yahoo EBITDA
+  revision (the 2026-06-30 quarter went from -99.5M to +51.2M and
+  2026-09-30 from 43.6M to 54.6M). Yahoo revised EBITDA rows for every
+  name refetched in the window; only NET's moved its score. Method 2 on every run; no apply. No October quarter
   posted: GTLB, OKTA, MDB, ADSK and WDAY (fetched 12-10), ZM (12-09), SNOW
   (12-11), GWRE, IOT and S (12-12) all refetched with 2026-07-31 still
   newest. The next weekly refetch comes 7 days after each fetch
@@ -1707,7 +1710,8 @@ recorded 2026-11-14 with round 13):**
 - Bench: WDAY 24.1, ZM 33.8, S 0.0, ESTC 18.6, ZS 16.7, OKTA 23.1, RBRK
   22.8 and GTLB 30.7 (joins with this round) on the fundamental leg. Against
   the next outgoing name, IOT or TEAM, the tail is 35.7 and 0 eligible
-  names clear it (the replay below), so a qualifier in round 19 would call
+  names clear it (a digest replay on this round's config), so a qualifier
+  in round 19 would call
   for the screen.
 - Deterioration watch: 12 listings in 5 runs (0, 1, 2, 4, 5). DT 3 (12-10
   to 12-12; estimate cuts, 6 down vs 0 up, and short interest up 22
