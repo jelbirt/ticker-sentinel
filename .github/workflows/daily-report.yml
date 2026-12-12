@@ -46,6 +46,7 @@ jobs:
       # the slot is dispatch-supplied text that names the run and switches on
       # the scheduled-run steps, so it must be a plain date before anything runs
       - name: check the slot input
+        id: slot
         if: ${{ inputs.slot != '' }}
         env:
           SLOT: ${{ inputs.slot }}
@@ -121,9 +122,10 @@ jobs:
       # (the old workflow_run chain gated on the UTC day and silently skipped
       # a Saturday run that finished after midnight). Runs whatever this run's
       # outcome: a failed Saturday run is a coverage gap the digest should
-      # report, not hide.
+      # report, not hide. Only a slot run whose slot passed the check opens
+      # one: an ad hoc run commits no history for the digest to read.
       - name: open the week's watchlist-refresh digest
-        if: ${{ !cancelled() && inputs.digest }}
+        if: ${{ !cancelled() && inputs.digest && inputs.slot != '' && steps.slot.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run weekly-refresh.yml --repo "$GITHUB_REPOSITORY" --ref main

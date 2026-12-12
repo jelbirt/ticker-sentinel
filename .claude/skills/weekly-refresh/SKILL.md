@@ -183,7 +183,7 @@ Run Phase 2 from the main checkout. Downloads go to `{R}` (gitignored).
 
    ```bash
    mkdir -p {R}
-   for id in $(gh run list --workflow daily-report.yml --limit 30 --json databaseId,displayTitle,event --jq '.[] | select(.event == "schedule" or (.displayTitle | startswith("daily-report slot "))) | .databaseId' | head -n {K}); do
+   for id in $(gh run list --workflow daily-report.yml --limit 100 --json databaseId,displayTitle,event --jq '.[] | select(.event == "schedule" or (.displayTitle | startswith("daily-report slot "))) | .databaseId' | head -n {K}); do
      [ -d "{R}/$id" ] || gh run download "$id" -D "{R}/$id" >/dev/null 2>&1 || echo "no artifact $id"
      L=$(gh run view "$id" --log 2>/dev/null)
      echo "$id calls=$(grep -c 'claude responded' <<<"$L") rejected=$(grep -c 'narrative rejected' <<<"$L")"

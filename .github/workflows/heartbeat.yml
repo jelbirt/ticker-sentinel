@@ -63,12 +63,15 @@ jobs:
           # Hold the concurrency slot until the new run is listed: a dispatch
           # creates its run asynchronously, and a queued tick starting the
           # moment this one ends must already see it, or it dispatches the slot
-          # a second time (delayed ticks can arrive back to back).
+          # a second time (delayed ticks can arrive back to back). Cancelled
+          # runs do not count, as in heartbeat.py: a cancelled run with this
+          # title is why the slot is being dispatched again.
           for _ in $(seq 1 24); do
             sleep 5
             if gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-report.yml \
-                --limit 30 --json displayTitle \
-                --jq '.[].displayTitle' | grep -qxF "$TITLE"; then
+                --limit 30 --json displayTitle,conclusion \
+                --jq '.[] | select(.conclusion != "cancelled") | .displayTitle' \
+                | grep -qxF "$TITLE"; then
               echo "dispatched: $TITLE"
               exit 0
             fi

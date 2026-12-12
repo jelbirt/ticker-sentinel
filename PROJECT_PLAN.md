@@ -218,8 +218,8 @@ Sketch only: `.github/workflows/daily-report.yml` is authoritative and carries t
 operational hardening (concurrency group, `!cancelled()` gates so a failed send still
 uploads the report and commits the baseline, one push retry after a rebase, step-scoped
 secrets, the slot-format check, and the `failure()` step that opens or comments on a
-`run-failure` issue). A run is a scheduled run (writes history, commits the cache) exactly
-when it carries a `slot`; `sentinel.run` reads it from `SENTINEL_SLOT`. The heartbeat
+`run-failure` issue). A run is a scheduled run (labelled `scheduled` in history, commits the
+history and the cache) exactly when it carries a `slot`; `sentinel.run` reads it from `SENTINEL_SLOT`. The heartbeat
 (`src/sentinel/heartbeat.py`, pure and unit-tested) dispatches a slot at most once: a run
 whose name already carries the slot, in any state but cancelled, counts as done, so a
 failed run is not retried (it may already have sent its email). A day whose ticks all

@@ -57,10 +57,10 @@ def test_late_tick_still_dispatches_the_same_day():
     assert decide(_utc(2026, 12, 12, 23, 59), AT, TUE_SAT, SAT, []).slot == date(2026, 12, 12)
 
 
-def test_after_midnight_is_the_next_day_not_a_late_slot():
-    # 00:30 UTC Sunday: Saturday's slot is not caught up, and Sunday has none
-    runs = [_run("2026-12-11")]
-    assert decide(_utc(2026, 12, 13, 0, 30), AT, TUE_SAT, SAT, runs).slot is None
+def test_a_missed_slot_is_not_caught_up_the_next_day():
+    # Tuesday's slot was never dispatched; 00:30 UTC Wednesday is before
+    # Wednesday's slot, and Tuesday's is not caught up
+    assert decide(_utc(2026, 12, 9, 0, 30), AT, TUE_SAT, SAT, []).slot is None
 
 
 @pytest.mark.parametrize(
@@ -74,6 +74,11 @@ def test_already_dispatched_slot_is_not_doubled(conclusion, status):
     d = decide(_utc(2026, 12, 8, 9, 41), AT, TUE_SAT, SAT, runs)
     assert d.slot is None
     assert "already dispatched" in d.reason
+
+
+def test_cancelled_run_beside_a_live_one_is_not_dispatched_again():
+    runs = [_run("2026-12-08", "cancelled"), _run("2026-12-08", "", "queued")]
+    assert decide(_utc(2026, 12, 8, 9, 41), AT, TUE_SAT, SAT, runs).slot is None
 
 
 def test_cancelled_run_is_dispatched_again():
@@ -158,10 +163,39 @@ def test_heartbeat_is_the_only_scheduler_of_the_daily_and_weekly_runs():
     assert "schedule" in _workflow("heartbeat.yml")["on"]
 
 
+def _heartbeat_run(step_name: str) -> str:
+    steps = _workflow("heartbeat.yml")["jobs"]["tick"]["steps"]
+    return next(s["run"] for s in steps if s.get("name") == step_name)
+
+
 def test_heartbeat_dispatches_with_the_inputs_daily_report_declares():
     inputs = _workflow("daily-report.yml")["on"]["workflow_dispatch"]["inputs"]
     assert {"slot", "digest"} <= set(inputs)
     assert inputs["digest"]["type"] == "boolean"
+    dispatch = _heartbeat_run("dispatch daily-report")
+    assert '-f slot="$SLOT"' in dispatch
+    assert '-f digest="$DIGEST"' in dispatch
+
+
+def test_heartbeat_lists_the_fields_decide_reads():
+    # decide() reads displayTitle, status and conclusion; a field dropped from
+    # the list would make every run look undispatched (or every one cancelled)
+    listing = _heartbeat_run("list recent daily-report runs")
+    assert "--json displayTitle,status,conclusion" in listing
+
+
+def test_heartbeat_poll_skips_cancelled_runs_like_decide():
+    # the cancelled run that caused a redispatch must not count as the new one
+    poll = _heartbeat_run("dispatch daily-report")
+    assert 'select(.conclusion != "cancelled")' in poll
+
+
+def test_digest_dispatch_needs_a_checked_slot():
+    steps = _workflow("daily-report.yml")["jobs"]["run"]["steps"]
+    check = next(s for s in steps if s.get("name") == "check the slot input")
+    digest = next(s for s in steps if "digest" in s.get("name", ""))
+    assert "inputs.slot != ''" in digest["if"]
+    assert f"steps.{check['id']}.outcome == 'success'" in digest["if"]
 
 
 # --- run type --------------------------------------------------------------
