@@ -15,7 +15,17 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- none open.
+- `schedule-heartbeat` (opened 2026-12-12, PR #63, worktree
+  `../ticker-sentinel.schedule-heartbeat`): an hourly heartbeat workflow
+  dispatches daily-report once per Tue to Sat slot (first tick after 05:23
+  UTC) and Saturday's run dispatches weekly-refresh, replacing the cron
+  (starts 11 to 17h late the week of 2026-12-07) and the `workflow_run`
+  chain (its UTC-day gate could skip the digest). Touches the three
+  workflows, `src/sentinel/heartbeat.py`, `run.py` `_run_type`, docs; not
+  `data/cache/`.
+- Owner gate: merge on a Sunday or Monday (on a slot day after its cron run,
+  the first tick redispatches the day: one duplicate email). After merge,
+  `gh workflow run heartbeat.yml` checks one tick.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
