@@ -31,8 +31,6 @@ universe:
     tags: [software, r40]
   - ticker: DT
     tags: [software, r40]
-  - ticker: GTLB
-    tags: [software, r40]
   - ticker: IOT
     tags: [software, r40]
   - ticker: MNDY
@@ -66,6 +64,12 @@ universe:
   # (22.7 percent), enters 10th on the fundamental leg.
   - ticker: GWRE
     tags: [software, r40]
+  # rotation round 18 (2026-12-12, SPEC 7.0.1): GTLB demoted to bench, KVYO
+  # promoted. GTLB sat bottom-3 for 4 consecutive windows (fundamental 30.7);
+  # KVYO, the highest-scoring eligible growth-tier bench name (27.0 percent),
+  # enters 16th on the fundamental leg.
+  - ticker: KVYO
+    tags: [software, r40]
 # rotation round 7 (2026-09-29, SPEC 7.0.1): bench refreshed from a screen of
 # 28 candidates on the watchlist basis. ADSK, APPF, GWRE added (r40_trend-live,
 # pass r40_fcf, 18 to 23 percent growth, fundamental 46 to 74); TWLO dropped
@@ -78,7 +82,7 @@ universe:
 # (growth 27.0 percent, fundamental 35.8, r40_fcf 41.6, r40_trend-live; no
 # flags), the screen's rule pick once no bench name cleared the tail. Eligible
 # to swap in after one full digest window on the bench.
-bench: [WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, KVYO]   # reserve swap candidates, shadow-scored, never ranked; owner-gated like universe
+bench: [WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, GTLB]   # reserve swap candidates, shadow-scored, never ranked; owner-gated like universe
 # Bench screen pool: `python -m sentinel.screen` scores these in memory when the
 # weekly digest's swap check says the bench needs refreshing. Never fetched by a
 # run and never cached; edit freely. Seeded with the round-7 screen's names that
