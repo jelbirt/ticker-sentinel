@@ -51,9 +51,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _run_type(args: argparse.Namespace) -> str:
+    """A run is scheduled when the heartbeat dispatched it for a slot day.
+
+    daily-report has had no cron of its own since 2026-12-12 (GitHub started
+    it 11 to 17 hours late); the heartbeat workflow dispatches it with a `slot`
+    input, which the workflow passes on as SENTINEL_SLOT.
+    """
     if args.dry_run:
         return "dry"
-    return "scheduled" if os.environ.get("GITHUB_EVENT_NAME") == "schedule" else "ad hoc"
+    return "scheduled" if os.environ.get("SENTINEL_SLOT", "").strip() else "ad hoc"
 
 
 def _benchmark_line(close: pd.DataFrame | None, benchmark: str) -> str | None:

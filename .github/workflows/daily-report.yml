@@ -1,25 +1,34 @@
 name: daily-report
+# a slot run is named for its day, which is how the heartbeat sees the slot was
+# already dispatched (sentinel/heartbeat.py SLOT_TITLE; a test keeps them equal)
+run-name: ${{ inputs.slot && format('daily-report slot {0}', inputs.slot) || github.workflow }}
 on:
-  schedule:
-    # 05:23 UTC = 1:23am EDT / 12:23am EST, pre-market briefing on the prior
-    # session's close. Tue-Sat so Friday's session arrives Saturday morning.
-    # Scheduled starts drift: the old "0 10" slot ran 3 to 11 hours late
-    # from 2026-08-27 (after the 13:30 UTC open, scoring a partial session).
-    # An early off-the-hour slot makes a start before the open far more likely
-    # (though an 11 hour delay would still land after it); fetch_prices drops
-    # a same-day bar when a run does land mid-session.
-    - cron: "23 5 * * 2-6"
+  # No cron of its own since 2026-12-12: the "23 5 * * 2-6" schedule started
+  # 11 to 17 hours late that week. The scheduled run is now dispatched by the
+  # hourly heartbeat workflow on its first tick after 05:23 UTC, Tue to Sat,
+  # with `slot` set; that input is what makes a run "scheduled" (run-history
+  # run type, cache commit, Saturday digest). fetch_prices still drops a
+  # same-day bar when a run lands mid-session.
   workflow_dispatch:
     inputs:
       tickers: {description: "Optional comma-separated override", required: false}
       send_email: {description: "Send email?", type: boolean, default: true}
       deep: {description: "Deep-dive mode (more history/detail)", type: boolean, default: false}
+      slot:
+        description: "Set by the heartbeat: the scheduled day (YYYY-MM-DD) this run covers. Leave empty for an ad hoc run."
+        required: false
+        default: ""
+      digest:
+        description: "Also open the week's watchlist-refresh digest after the run (set by the heartbeat on Saturdays)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # scheduled cache + run-history commit
   issues: write     # failure-alert issue
+  actions: write    # dispatch the weekly-refresh digest
 
-# serialize runs: a dispatch overlapping the cron run would send the same
+# serialize runs: a dispatch overlapping the slot run would send the same
 # report twice and double the data-provider calls that Yahoo already rate-limits
 concurrency:
   group: daily-report
@@ -34,6 +43,17 @@ jobs:
       # scoped to the one step that needs it
       CLAUDE_AUTH_PRESENT: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
+      # the slot is dispatch-supplied text that names the run and switches on
+      # the scheduled-run steps, so it must be a plain date before anything runs
+      - name: check the slot input
+        if: ${{ inputs.slot != '' }}
+        env:
+          SLOT: ${{ inputs.slot }}
+        run: |
+          if ! [[ "$SLOT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! date -u -d "$SLOT" >/dev/null 2>&1; then
+            echo "::error::the slot input must be a YYYY-MM-DD date"
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
@@ -50,6 +70,8 @@ jobs:
           # a dispatch-supplied ticker list is untrusted text: pass it through the
           # environment so it is never interpolated into the command line
           TICKERS: ${{ inputs.tickers }}
+          # non-empty marks a scheduled run (run_history run type); checked above
+          SENTINEL_SLOT: ${{ inputs.slot }}
           # subscription auth for the llm-brief news style (claude setup-token)
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -65,7 +87,7 @@ jobs:
         if: ${{ !cancelled() }}
         with: {name: report, path: reports/, if-no-files-found: ignore}
       - name: refresh fundamentals cache commit (state-changing runs)
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        if: ${{ !cancelled() && inputs.slot != '' }}
         run: |
           # !cancelled() covers every failure, not just an unsent email, so
           # confirm the run got as far as a written report before committing
@@ -93,6 +115,18 @@ jobs:
           git rebase --abort 2>/dev/null || true
           git pull --rebase origin main
           git push
+      # Saturday's slot run (Friday's session) opens the week's digest. It is
+      # dispatched from here, after the history commit above, so the digest
+      # always reads this run's history, whichever UTC day the run lands on
+      # (the old workflow_run chain gated on the UTC day and silently skipped
+      # a Saturday run that finished after midnight). Runs whatever this run's
+      # outcome: a failed Saturday run is a coverage gap the digest should
+      # report, not hide.
+      - name: open the week's watchlist-refresh digest
+        if: ${{ !cancelled() && inputs.digest }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run weekly-refresh.yml --repo "$GITHUB_REPOSITORY" --ref main
       - name: alert on failure
         if: ${{ failure() }}
         env:

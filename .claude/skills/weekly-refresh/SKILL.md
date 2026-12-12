@@ -6,8 +6,8 @@ argument-hint: "[issue number, optional]"
 
 # weekly-refresh (ticker-sentinel)
 
-Every Saturday the `weekly-refresh` workflow (chained off the Saturday daily
-report) opens an issue labelled `watchlist-refresh`, titled "Watchlist
+Every Saturday the `weekly-refresh` workflow (dispatched by the Saturday daily
+report run) opens an issue labelled `watchlist-refresh`, titled "Watchlist
 candidate refresh #N: week of YYYY-MM-DD", carrying the weekly digest. A round
 decides whether the universe or the bench changes under the SPEC 7.0.1
 rubric, records the round in `SPEC.md` through a PR, and closes the issue. The
@@ -79,15 +79,16 @@ gh issue list --label watchlist-refresh --state open --json number,title,created
 
 - `$ARGUMENTS` names an issue: use it.
 - One open: that is the round.
-- None open: find out which of three cases it is. The weekly-refresh
-  workflow runs after every daily run but builds a digest only for the
-  scheduled daily run that finishes on a Saturday (UTC).
+- None open: find out which of three cases it is. Saturday's slot run of
+  daily-report (dispatched by the hourly heartbeat with `digest` set)
+  dispatches the weekly-refresh workflow as its last step.
   1. The digest ran and failed: a failed `weekly-refresh` run around the
      last Saturday (`gh run list --workflow weekly-refresh.yml --limit 8`).
      Report it with its log.
-  2. The digest never ran: the last Saturday's scheduled daily run is
-     missing, or finished after midnight UTC (starts drift hours late), so
-     no `digest-*` artifact exists for this week (`gh` fills in
+  2. The digest never ran: the last Saturday's slot run
+     (`daily-report slot YYYY-MM-DD`) is missing because no heartbeat tick
+     arrived that Saturday, or its digest step failed, so no `digest-*`
+     artifact exists for this week (`gh` fills in
      `{owner}/{repo}` itself)
      (`gh api "repos/{owner}/{repo}/actions/artifacts?per_page=10" --jq '.artifacts[] | select(.name|startswith("digest-")) | "\(.name) \(.created_at)"'`).
      `weekly-refresh.yml` documents this gap. Tell the owner and recommend
@@ -123,10 +124,15 @@ Report each item as fine or not, one line each.
   after PR #M`)? Is the registry entry closed, the round branch merged, its
   worktree gone?
 - **Scheduled runs.**
-  `gh run list --workflow daily-report.yml --limit 8 --json databaseId,createdAt,conclusion,event`.
-  The cron is Tue to Sat at 05:23 UTC; starts drift hours late and GitHub can
-  drop one. History labels each run with the runner's UTC date at startup,
-  so a run that starts after midnight UTC carries the next day's date. Five
+  `gh run list --workflow daily-report.yml --limit 8 --json databaseId,displayTitle,createdAt,conclusion,event`.
+  Since 2026-12-12 there is no cron on daily-report: the hourly `heartbeat`
+  workflow dispatches one slot run per day, Tue to Sat, on its first tick
+  after 05:23 UTC, named `daily-report slot YYYY-MM-DD` (before that, runs
+  came from a cron that started up to 17 hours late; their event is
+  `schedule`). GitHub can still delay or drop ticks
+  (`gh run list --workflow heartbeat.yml --limit 30`). History labels each
+  run with the runner's UTC date at startup, so a run that starts after
+  midnight UTC carries the next day's date. Five
   new runs since the last digest is a full week; with fewer, the 5-run window
   reaches back into last week and the earlier window ends shift by a run
   (documented digest behavior, `_window_ends` in `src/sentinel/digest.py`).
@@ -171,11 +177,13 @@ Run Phase 2 from the main checkout. Downloads go to `{R}` (gitignored).
 
 3. **Daily artifacts and logs** for every scheduled run in the window (pick K
    so all of them are covered; the artifact folder `report/{date}/` maps id
-   to date). Dispatched runs are left out: they never write history.
+   to date). Ad hoc runs are left out: they never write history. Slot runs
+   are the ones named `daily-report slot ...`; runs before 2026-12-12 came
+   from the cron (event `schedule`).
 
    ```bash
    mkdir -p {R}
-   for id in $(gh run list --workflow daily-report.yml --event schedule --limit {K} --json databaseId --jq '.[].databaseId'); do
+   for id in $(gh run list --workflow daily-report.yml --limit 30 --json databaseId,displayTitle,event --jq '.[] | select(.event == "schedule" or (.displayTitle | startswith("daily-report slot "))) | .databaseId' | head -n {K}); do
      [ -d "{R}/$id" ] || gh run download "$id" -D "{R}/$id" >/dev/null 2>&1 || echo "no artifact $id"
      L=$(gh run view "$id" --log 2>/dev/null)
      echo "$id calls=$(grep -c 'claude responded' <<<"$L") rejected=$(grep -c 'narrative rejected' <<<"$L")"
@@ -324,7 +332,8 @@ Steps 1 to 8 run without further stops; step 9 asks.
    (`gh pr view {M} --json state,mergeCommit`).
 2. **Backfill apply**, only if the PR named one, and only after asking. The
    skill runs it on the owner's OK, right after a pull and well clear of the
-   daily run (05:23 UTC plus drift), since the bot holds the `data/cache/`
+   daily run (the first hourly heartbeat tick after 05:23 UTC; check
+   `gh run list --workflow daily-report.yml --limit 1`), since the bot holds the `data/cache/`
    pen. Once the apply has run, write the commit message to
    `{R}/apply-msg.txt` and dash-check it: subject
    `cache: EDGAR backfill apply after PR #{M} ({Z} bench seed, A to B quarters)`,
@@ -366,7 +375,7 @@ Steps 1 to 8 run without further stops; step 9 asks.
 | Per-name cache | `data/cache/{T}.parquet` (quarters), `{T}.meta.json` (`next_earnings`, `fetched_at`, `source`) |
 | Digest, rules, screen, backfill | `src/sentinel/digest.py`, `rotation.py`, `screen.py`, `backfill.py` |
 | Evidence helper | `.claude/skills/weekly-refresh/scripts/evidence.py`, tested by `tests/test_weekly_refresh_evidence.py` (part of `scripts/checks.sh`) |
-| Daily run | `.github/workflows/daily-report.yml`, cron Tue to Sat 05:23 UTC; artifact `report` with `report/{date}/report.html`, `scores.csv`, `raw.json` |
-| Weekly digest | `.github/workflows/weekly-refresh.yml`, after the Saturday daily run; artifact `digest-{N}` (`digest.json`, `digest.md`); opens the issue |
+| Daily run | `.github/workflows/daily-report.yml`, dispatched Tue to Sat by `.github/workflows/heartbeat.yml` on its first tick after 05:23 UTC; artifact `report` with `report/{date}/report.html`, `scores.csv`, `raw.json` |
+| Weekly digest | `.github/workflows/weekly-refresh.yml`, dispatched by the Saturday slot run as its last step; artifact `digest-{N}` (`digest.json`, `digest.md`); opens the issue |
 | Process and rubric | `SPEC.md` 7.0 and 7.0.1 (rubric, then one record per round) |
 | Registry | `tasks/todo.md`; main only, coordinating session's pen |

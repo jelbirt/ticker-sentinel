@@ -1,0 +1,77 @@
+name: heartbeat
+on:
+  # The daily report's own cron ("23 5 * * 2-6") started 11 to 17 hours late
+  # in the week of 2026-12-07 (3 to 11 back in 2026-08), and GitHub dropped a
+  # run outright the week before. Scheduled events queue behind GitHub-wide
+  # load, and the delay looks shared rather than per-schedule (CI's Sunday cron
+  # ran about as late as that weekend's daily run), so an hourly tick still
+  # lands roughly once an hour whatever the delay. Each tick reads the real
+  # clock and dispatches daily-report on the first tick after its slot (see
+  # src/sentinel/heartbeat.py). Off the hour, where GitHub's load peaks.
+  # A tick only decides and dispatches; all the work stays in daily-report.
+  schedule:
+    - cron: "41 * * * *"
+  # a manual or external trigger runs the same check, so it cannot double a slot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # list daily-report runs, dispatch daily-report
+
+# serialize ticks: two overlapping ticks could both see the slot undispatched
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+# No failure alert here, unlike daily-report: a red tick (a gh API blip) is
+# retried by the next tick an hour later, and an alert per tick would bury the
+# daily alerts. GitHub itself emails failed scheduled runs to whoever last
+# changed the cron.
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src/sentinel
+      - name: list recent daily-report runs
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-report.yml \
+            --limit 30 --json displayTitle,status,conclusion > runs.json
+      # The schedule: Tue to Sat at 05:23 UTC (1:23am EDT / 12:23am EST), the
+      # pre-market briefing on the prior session's close, so Friday's session
+      # arrives Saturday morning; Saturday's run also opens the week's
+      # watchlist-refresh digest once its history commit has landed.
+      # heartbeat.py is stdlib only, so the runner's python3 runs it uninstalled.
+      - name: is today's slot due?
+        id: due
+        run: |
+          PYTHONPATH=src python3 -m sentinel.heartbeat --runs runs.json \
+            --at 05:23 --days tue,wed,thu,fri,sat --digest-day sat >> "$GITHUB_OUTPUT"
+      - name: dispatch daily-report
+        if: ${{ steps.due.outputs.slot != '' }}
+        env:
+          SLOT: ${{ steps.due.outputs.slot }}
+          DIGEST: ${{ steps.due.outputs.digest }}
+          TITLE: ${{ steps.due.outputs.title }}
+        run: |
+          gh workflow run daily-report.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f slot="$SLOT" -f digest="$DIGEST"
+          # Hold the concurrency slot until the new run is listed: a dispatch
+          # creates its run asynchronously, and a queued tick starting the
+          # moment this one ends must already see it, or it dispatches the slot
+          # a second time (delayed ticks can arrive back to back).
+          for _ in $(seq 1 24); do
+            sleep 5
+            if gh run list --repo "$GITHUB_REPOSITORY" --workflow daily-report.yml \
+                --limit 30 --json displayTitle \
+                --jq '.[].displayTitle' | grep -qxF "$TITLE"; then
+              echo "dispatched: $TITLE"
+              exit 0
+            fi
+          done
+          echo "::error::dispatched $TITLE but no such run is listed after 2 minutes"
+          exit 1
