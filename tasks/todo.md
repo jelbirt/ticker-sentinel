@@ -26,6 +26,14 @@ made every second merge conflict here.
 - Owner gate: merge on a Sunday or Monday (on a slot day after its cron run,
   the first tick redispatches the day: one duplicate email). After merge,
   `gh workflow run heartbeat.yml` checks one tick.
+- `rotation-round-18` (opened 2026-12-12, PR #64, worktree
+  `../ticker-sentinel.rotation-round-18`): refresh #18 (issue #62). Swap
+  GTLB out (4th bottom-3 window, fundamental 30.7) for KVYO (35.8, growth
+  27.0 percent, first full window done). Record carries both readings of
+  the streaks while the revenue-row fallback (Yahoo dropped "Total
+  Revenue") is fixed in its own PR. Touches `SPEC.md` and
+  `config/watchlist.yaml` only.
+- Owner gate after merge: none (KVYO's cache already holds 16 quarters).
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
