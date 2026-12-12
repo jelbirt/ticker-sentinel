@@ -34,6 +34,17 @@ made every second merge conflict here.
   Revenue") is fixed in its own PR. Touches `SPEC.md` and
   `config/watchlist.yaml` only.
 - Owner gate after merge: none (KVYO's cache already holds 16 quarters).
+- `claude/revenue-alias-fix-4ee6e7` (opened 2026-12-12, PR #65, worktree
+  `.claude/worktrees/revenue-alias-fix-4ee6e7`): Yahoo dropped the "Total
+  Revenue" row and the alias fell back to Operating Revenue (1 to 7 percent
+  low for ADSK, TEAM, RBRK, IOT, APPF). Revenue now reads Gross Profit +
+  Cost Of Revenue; Operating Revenue is a flagged last resort checked
+  against the cache. Touches `src/sentinel/data/fundamentals.py`, tests,
+  one `PROJECT_PLAN.md` paragraph; not `data/cache/`.
+- Owner gate after merge: nothing to run. The bot's first scheduled run
+  after merge refetches and repairs the five caches; it must land before
+  2027-01-28 (APPF's report). Then run the PR body's read-only check
+  against `b1d385c`: every line should read 0.00%.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
