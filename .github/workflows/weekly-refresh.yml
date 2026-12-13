@@ -1,43 +1,29 @@
 name: weekly-refresh
 on:
-  # chained off the Saturday daily report rather than a cron of its own, so
-  # the digest always reads that run's history commit: scheduled starts drift
-  # by hours (3 to 11 late in 2026-08 and 09), and two independent crons only
-  # stayed in order by luck. Runs whatever the daily conclusion, since a failed
-  # Saturday run is a coverage gap the digest should report, not hide.
-  # Known gap: GitHub can drop a scheduled run under load, and a Saturday
-  # daily run that never starts fires nothing here, no digest and no alert.
-  # A week with no refresh issue by Sunday means dispatch this by hand.
-  workflow_run:
-    workflows: [daily-report]
-    types: [completed]
+  # Dispatched by the Saturday slot run of daily-report as its last step, after
+  # its history commit, so the digest always reads that run's history; no cron
+  # of its own (scheduled starts drift by hours, and two independent crons
+  # only stayed in order by luck). Until 2026-12-12 this chained off
+  # daily-report via workflow_run behind a gate on the UTC day, which silently
+  # skipped a Saturday run that finished after midnight UTC.
+  # Known gap: a Saturday with no heartbeat tick at all dispatches no daily
+  # run and so no digest, and nothing alerts. A week with no refresh issue by
+  # Sunday means dispatch this by hand.
   workflow_dispatch:
 
 permissions:
   contents: read
   issues: write
 
-# serialize runs: an overlapping dispatch + cron pair would both count the
-# label before either issue exists and mint the same refresh number twice
+# serialize runs: two overlapping dispatches (the Saturday run's and a manual
+# one) would both count the label before either issue exists and mint the
+# same refresh number twice
 concurrency:
   group: weekly-refresh
   cancel-in-progress: false
 
 jobs:
-  # the daily report runs Tue-Sat; only its scheduled Saturday run opens the
-  # week's digest (a dispatched daily run never does)
-  gate:
-    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'schedule' }}
-    runs-on: ubuntu-latest
-    outputs:
-      saturday: ${{ steps.day.outputs.saturday }}
-    steps:
-      - id: day
-        run: echo "saturday=$([ "$(date -u +%u)" = 6 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
   digest:
-    needs: gate
-    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.gate.outputs.saturday == 'true') }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

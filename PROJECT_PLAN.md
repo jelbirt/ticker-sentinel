@@ -15,7 +15,7 @@
 ---
 ## 2. Architecture Overview
 ```
-GitHub Actions (cron weekdays + workflow_dispatch)
+GitHub Actions (hourly heartbeat dispatches the Tue to Sat slot run + workflow_dispatch)
   └── Python 3.12 job
         1. load config (watchlist.yaml, .env/Actions secrets)
         2. data layer
@@ -172,14 +172,22 @@ ticker-sentinel/
 ## 9. GitHub Actions Workflow
 ```yaml
 name: daily-report
+run-name: ${{ inputs.slot && format('daily-report slot {0}', inputs.slot) || github.workflow }}
 on:
-  schedule:
-    - cron: "23 5 * * 2-6"   # 05:23 UTC = 1:23am EDT / 12:23am EST: pre-market briefing on the prior session; Tue to Sat so Friday's close arrives Saturday morning (changed 2026-07-07 from post-close 21:45 UTC Mon to Fri; moved 2026-10-04 from 10:00 UTC, whose starts drifted 3 to 11 hours late, past the open; the weekly refresh now chains off the Saturday run via workflow_run)
+  # No cron (removed 2026-12-12): .github/workflows/heartbeat.yml ticks hourly and, on its
+  # first tick at or after 05:23 UTC on a Tue to Sat (1:23am EDT / 12:23am EST: pre-market
+  # briefing on the prior session; Tue to Sat so Friday's close arrives Saturday morning),
+  # dispatches this workflow with that day's `slot`. History: post-close 21:45 UTC Mon to Fri
+  # until 2026-07-07; 10:00 UTC until 2026-10-04 (starts drifted 3 to 11 hours late, past the
+  # open); a 05:23 UTC cron until 2026-12-12, whose starts drifted up to 17 hours late (after
+  # the close) and put the Saturday digest at risk of falling into Sunday UTC.
   workflow_dispatch:
     inputs:
       tickers: {description: "Optional comma-separated override", required: false}
       send_email: {description: "Send email?", type: boolean, default: true}
       deep: {description: "Deep-dive mode (more history/detail)", type: boolean, default: false}
+      slot: {description: "Heartbeat only: the YYYY-MM-DD slot this run fills", required: false, default: ""}
+      digest: {description: "Heartbeat only: dispatch weekly-refresh after the run", type: boolean, default: false}
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -198,18 +206,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: report, path: reports/}
       - name: refresh fundamentals cache commit (state-changing runs)
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        if: ${{ !cancelled() && inputs.slot != '' }}
         run: |
           git config user.name sentinel-bot
           git config user.email bot@users.noreply.github.com
           git add data/cache
           git diff --cached --quiet || { git commit -m "cache: refresh fundamentals" &&
             git pull --rebase origin main && git push; }
+      - name: dispatch the weekly refresh digest (Saturday slot)
+        if: ${{ !cancelled() && inputs.digest }}
+        run: gh workflow run weekly-refresh.yml --ref main
 ```
 Sketch only: `.github/workflows/daily-report.yml` is authoritative and carries the
 operational hardening (concurrency group, `!cancelled()` gates so a failed send still
 uploads the report and commits the baseline, one push retry after a rebase, step-scoped
-secrets, and the `failure()` step that opens or comments on a `run-failure` issue).
+secrets, the slot-format check, and the `failure()` step that opens or comments on a
+`run-failure` issue). A run is a scheduled run (labelled `scheduled` in history, commits the
+history and the cache) exactly when it carries a `slot`; `sentinel.run` reads it from `SENTINEL_SLOT`. The heartbeat
+(`src/sentinel/heartbeat.py`, pure and unit-tested) dispatches a slot at most once: a run
+whose name already carries the slot, in any state but cancelled, counts as done, so a
+failed run is not retried (it may already have sent its email). A day whose ticks all
+arrive late still gets its slot until 23:59 UTC; a day with no tick at all gets none.
 Notes: US market holidays → job runs but detects "no new bar" and sends nothing (or a one-line "market closed" email — config option). Repo is public (2026-08-06): the watchlist and bot-committed cache are deliberately published; recipient addresses and all credentials live only in Actions secrets.
 ---
 ## 10. Testing & Quality
@@ -224,7 +241,7 @@ Notes: US market holidays → job runs but detects "no new bar" and sends nothin
 - **Phase 3.1 (shipped 2026-07-07):** named LLM *tones* for the news synthesis — `neutral-analyst` (default), `skeptic`, `brief-wire`, `morning-brew`, `barrons` (researched Barron's editorial voice: fundamentally driven, valuation-anchored, verdict-shaped, dry wit) — selected via `news.tone` config. Implemented purely as prompt presets in the presentation layer (`news/styles.py`): the prompt splits into a swappable VOICE block and invariant RULES (full ticker coverage, plain text, no advice, word cap) that always override the voice, so no tone can break rendering safety or completeness. Tone may influence emphasis but never pipeline selection; unknown tones fall back to the default with a data note. All five verified live: 8/8 ticker coverage, distinct voices, no truncation. The daily email renders every configured tone (`news.tones` list) as its own clearly-labeled section from the single shared digest — one pipeline pass, N voices; a failed tone is skipped with a note, and only if all fail does one headlines fallback render.
 - **Phase 3 (news module — headline delivery shipped 2026-07-06):** RSS ingestion (`feedparser`) from config-curated feeds (general feeds text-matched to tickers + a per-ticker feed URL template) producing a personalized "What mattered today" section. Architecture is deliberately two-layer: `news/pipeline.py` (data side — fetch, recency window, attribution, dedupe, rank, cap; emits a neutral `NewsDigest` and owns primary selection) and `news/styles.py` (presentation side — swappable renderers chosen via `news.style` config; a style may trim the digest further but never expands or fetches). The LLM summarization pass shipped as the `llm-brief` style (2026-07-06): one headless `claude -p` call per configured tone per run using subscription auth (`claude setup-token` → `CLAUDE_CODE_OAUTH_TOKEN` secret; no API billing), model pinned from config (`news.model`, default claude-sonnet-5). The model writes prose only — escaped before injection, so it can never emit live HTML; links/attribution render deterministically from the digest. Guardrails: single call, prompt truncation, output-token cap, timeout, and fail-open to the `headlines` style on any failure.
 - **Phase 4 (shipped 2026-08-06):** day-over-day change emphasis + deterioration detection. Cross-run state lives in `data/cache/run_history.json` (single versioned JSON, 12-run retention, same-date replace, corrupt-file degradation to a data note); it rides the scheduled workflow's existing `git add data/cache` commit step, so the bot keeps the pen and no workflow edits were needed. The report leads with a "What changed today" section (nine change types, all thresholds in the `changes:` config block) and a "Deterioration watch" subsection (multi-signal decay gate, section-6 deteriorating() combo sufficient alone). Watchlist expanded 8 -> 20 (12 owner-approved adds; CYBR and CFLT swapped for bench names FTNT and ESTC same day after live verification showed both delisted post-acquisition; WDAY, SHOP, TWLO, ZM remain benched); Twelve Data fallback paced to the free tier's 8 requests/min when more than 8 symbols need it. Rotation process: roughly weekly, the owner requests a candidate refresh using the deterioration evidence; every `config/watchlist.yaml` edit stays owner-gated.
-- **Phase 4.1 (weekly refresh digest):** the rotation reminder is automated, the decision is not. A `weekly-refresh` workflow (chained off the scheduled Saturday daily run via `workflow_run`, so it always reads that run's history commit; if GitHub drops that scheduled run entirely, no digest opens that week and the refresh is dispatched by hand) runs `python -m sentinel.digest` over the committed `run_history.json` and opens an owner-assigned GitHub issue (label `watchlist-refresh`): attention list (persistent decay-gate hits or week-scale composite drops, thresholds from the `changes:` config), change-activity counts, coverage/liveness gaps (a delisted name stops appearing in runs), bench, and an owner checklist that builds the rotation rubric in SPEC.md. The first 3 refreshes are calibration rounds; from refresh #3 the checklist adds the decision point on automating proposal drafting against the written rubric (a scheduled agent drafting the swap PR) vs staying manual. The bench moved from watchlist.yaml comments to a structured `bench:` key. Digest is read-only over history: no network, no scoring, no cache writes.
+- **Phase 4.1 (weekly refresh digest):** the rotation reminder is automated, the decision is not. A `weekly-refresh` workflow (dispatched by the Saturday slot run of daily-report as its last step, after the history commit, so it always reads that run's history; until 2026-12-12 it chained off the scheduled Saturday run via `workflow_run`, gated on the UTC weekday, which a late start could push into Sunday; if no heartbeat tick arrives that Saturday, no digest opens that week and the refresh is dispatched by hand) runs `python -m sentinel.digest` over the committed `run_history.json` and opens an owner-assigned GitHub issue (label `watchlist-refresh`): attention list (persistent decay-gate hits or week-scale composite drops, thresholds from the `changes:` config), change-activity counts, coverage/liveness gaps (a delisted name stops appearing in runs), bench, and an owner checklist that builds the rotation rubric in SPEC.md. The first 3 refreshes are calibration rounds; from refresh #3 the checklist adds the decision point on automating proposal drafting against the written rubric (a scheduled agent drafting the swap PR) vs staying manual. The bench moved from watchlist.yaml comments to a structured `bench:` key. Digest is read-only over history: no network, no scoring, no cache writes.
 - **Phase 4.2 (rotation evidence, 2026-08-16):** the round-1 refresh showed the digest could not tell a 2-run coverage gap from a 1-run blip, pooled fetch problems with business decay in one flags cell, and gave the bench no numbers at all. Answers, recorded in SPEC.md 7.0.1: coverage gaps carry a consecutive-runs-missing streak; attention entries carry a consecutive decay-gate-hit streak beside the hit count (the gate itself is unchanged); the attention table splits data-quality flags from business flags; the bench is shadow-scored every run (section 7 item 9) and the digest reports its week-window composite moves on the attention list's basis; and `--json PATH` writes a machine-readable twin, uploaded as a weekly-refresh artifact, as the substrate for the refresh #3 automate-vs-manual call. `changes.retention_runs` 12 -> 25 so history spans five digest windows.
 - **Phase 4.3 (level rule in the digest, 2026-09-20):** rounds 5 and 6 adopted a level rule (SPEC.md 7.0.1): a name in the bottom `changes.weak_bottom_n` by fundamental score on the last run of `changes.weak_windows` consecutive digest windows, while `r40_trend`-live with no data-quality flag at each, surfaces as "persistently weak", a separate row kind from decay that asks for a bench comparison on the fundamental leg (amended 2026-11-14, round 14: a qualifier is a swap candidate, swapped for the best bench name that would enter above the bottom 3, at most one swap per round; the round-7 `r40_fcf` hold is retired; growth preference added the same day: the best clearing bench name growing at least `changes.swap_min_growth` (15 percent) goes first, a slower grower only when none clears). Round 6 read it off the level table by hand and made the first swap (S to the bench, SHOP promoted); from refresh #7 the digest computes it (a table under the attention list with the fundamental score, `r40_fcf` pass or fail against the shared `R40_BAR`, rank, status and business flags), and the bench table carries the same fundamental and `r40_fcf` columns so the comparison is two columns of one issue. Still read-only over history.
 - **Phase 4.4 (bench refresh, 2026-11-14):** the bench is only useful if a name on it can clear the tail when a name qualifies, and round 14 showed it nearly empty of such names. Two pieces (SPEC.md 7.0, Bench refresh): the weekly digest now checks it automatically (growth and clears-tail columns, a swap-check line naming the rule's pick or asking for a refresh, and a bench-depth what-if when nothing qualifies), and `python -m sentinel.screen` is the on-demand refresh: it scores the `screen.candidates` pool from `config/watchlist.yaml` in memory with the run's own scoring, EDGAR history behind the backfill verification gate, measures each name against the latest run, and writes nothing to the repo. Adding a screened name to the bench stays an owner-gated config edit plus the usual backfill steps. Round 7's open question on mature, slower-growing names is settled as growth first, slower growers as fallback.
@@ -242,7 +259,7 @@ Notes: US market holidays → job runs but detects "no new bar" and sends nothin
 | Shallow quarterly history keeps the trend metrics inert (r40_trend needs 12 quarters; the cache accumulates 4 a year) | decided 2026-08-15, rather than waiting it out: a one-time `python -m sentinel.backfill` deepens the cache from SEC EDGAR behind a per-ticker verification gate (every overlap quarter must agree with the cached yfinance values within 1 percent or 100,000 absolute; one mismatch rejects the ticker whole), with MNDY excluded a priori as a 20-F filer and `--apply` an owner-gated one-time run against the bot's pen. Until it lands, the report discloses the gap with a self-erasing warm-up note. EDGAR stays out of the scheduled run |
 | Run-history state corrupted or growing | versioned JSON with wrong-shape detection degrading to "change detection reset" note (never a crash); 25-run retention pruned on every write (raised from 12 on 2026-08-16 so the file spans five weekly digest windows; roughly 250-350 KB); sorted-key pretty printing keeps bot-commit diffs reviewable. The `bench` block added the same day is a sibling key, so old readers ignore it and the schema version stays 1: bumping would reset change detection on every deployed reader for a purely additive change |
 | Larger watchlist trips API limits | one batched yfinance call regardless of size; Twelve Data fallback paced to 8 requests/min when >8 symbols need it; per-ticker fundamentals/signals calls degrade to cached values + staleness notes as before |
-| Watchlist goes stale as businesses drift | weekly digest issue (Saturday workflow) summarizing deterioration evidence + liveness gaps prompts the owner-gated candidate refresh; structured `bench:` list in watchlist.yaml; cache pruning cleans up dropped names automatically |
+| Watchlist goes stale as businesses drift | weekly digest issue (dispatched by the Saturday slot run) summarizing deterioration evidence + liveness gaps prompts the owner-gated candidate refresh; structured `bench:` list in watchlist.yaml; cache pruning cleans up dropped names automatically |
 | Partially-published newest quarter or a gap in quarterly history poisons TTM windows | anchor on the newest complete core quarter (bounded skip, scored-as-of note); windows spanning a >120-day column gap degrade to insufficient data with a note (2026-08-14) |
 | Degraded runs corrupting change detection (missing technicals change composite construction; wholesale fetch outage empties the scored set) | diffs compare like for like (F vs F across a basis change, info-labeled otherwise; universe-wide flips collapse to one line); runs scoring below `changes.baseline_min_fraction` of the prior baseline's tickers are reported but neither diffed nor saved as baseline; universe_removed rows carry the unscored reason (2026-08-14) |
 | Scope creep | phases; news module explicitly Phase 3 |
