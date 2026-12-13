@@ -15,18 +15,7 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- `schedule-heartbeat` (opened 2026-12-12, PR #63, worktree
-  `../ticker-sentinel.schedule-heartbeat`): an hourly heartbeat workflow
-  dispatches daily-report once per Tue to Sat slot (first tick after 05:23
-  UTC) and Saturday's run dispatches weekly-refresh, replacing the cron
-  (starts 11 to 17h late the week of 2026-12-07) and the `workflow_run`
-  chain (its UTC-day gate could skip the digest). Touches the three
-  workflows, `src/sentinel/heartbeat.py`, `run.py` `_run_type`, docs; not
-  `data/cache/`.
-- Owner gate: merge on a Sunday or Monday UTC (from 7pm ET Saturday; on a
-  slot day after its cron run,
-  the first tick redispatches the day: one duplicate email). After merge,
-  `gh workflow run heartbeat.yml` checks one tick.
+- none open.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
@@ -43,6 +32,14 @@ made every second merge conflict here.
   relation instead.
 
 ## Done
+- `schedule-heartbeat` (2026-12-12, merged as PR #63 on 2026-12-13 02:09
+  UTC, worktree torn down): GitHub's cron for daily-report started 11.5 to
+  16.7h late the week of 2026-12-07, and the weekly digest's `workflow_run`
+  chain behind a UTC-weekday gate could skip silently. An hourly heartbeat
+  (`heartbeat.yml`, :41) now dispatches daily-report once per Tue to Sat
+  slot (first tick at or after 05:23 UTC, titled `daily-report slot
+  YYYY-MM-DD`), and Saturday's slot run dispatches weekly-refresh as its
+  last step. Merged on Sunday UTC, so no Saturday redispatch.
 - `claude/revenue-alias-fix-4ee6e7` (2026-12-12, merged as PR #65,
   worktree torn down): Yahoo stopped serving the "Total Revenue" row for
   all 28 configured names and the alias fell back to Operating Revenue (1
@@ -422,7 +419,7 @@ made every second merge conflict here.
   clears the 35.7 tail, so a qualifier calls for the screen. The October
   quarters: any posted by 12-15 land with that full refetch, which also
   moves every name's weekly refetch to about 12-22. The LLM tone rejection
-  count. PR #63 (heartbeat) still open: merge after 00:00 UTC on a Sunday
-  or Monday.
+  count. The heartbeat's first slot (Tue 12-15): one `daily-report slot
+  2026-12-15` run, the email near 05:41 UTC plus tick drift.
 - (done) First scheduled run after merge created `data/cache/run_history.json`
   on 2026-08-07; change detection live since 2026-08-08.
