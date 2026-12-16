@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-10T21:00:37.574173+00:00",
-  "market_cap": 39591301452.63672,
+  "fetched_at": "2026-12-16T12:54:18.491084+00:00",
+  "market_cap": 38370360000.0,
   "shares_outstanding": 238000000.0,
   "company_name": "Workday, Inc.",
   "next_earnings": "2027-02-23",
@@ -10,5 +10,6 @@
     "2024-01-31": 7259000000.0,
     "2023-01-31": 6216000000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

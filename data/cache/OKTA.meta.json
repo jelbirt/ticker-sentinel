@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-10T21:00:39.025581+00:00",
-  "market_cap": 34342077775.940002,
+  "fetched_at": "2026-12-16T12:54:24.921709+00:00",
+  "market_cap": 36137216160.36,
   "shares_outstanding": 174964734.0,
   "company_name": "Okta, Inc.",
   "next_earnings": "2027-03-03",
@@ -10,5 +10,6 @@
     "2024-01-31": 2263000000.0,
     "2023-01-31": 1858000000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

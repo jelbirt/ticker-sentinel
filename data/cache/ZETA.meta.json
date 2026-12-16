@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-12T20:53:18.418244+00:00",
-  "market_cap": 8736697208.299732,
+  "fetched_at": "2026-12-16T12:54:13.703411+00:00",
+  "market_cap": 8562984909.040001,
   "shares_outstanding": 255458977.0,
   "company_name": "Zeta Global Holdings Corp.",
   "next_earnings": "2027-02-23",
@@ -10,5 +10,6 @@
     "2023-12-31": 728723000.0,
     "2022-12-31": 590961000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

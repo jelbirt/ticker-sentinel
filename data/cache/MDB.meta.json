@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-10T21:00:24.285030+00:00",
-  "market_cap": 20935549086.102722,
+  "fetched_at": "2026-12-16T12:53:54.248868+00:00",
+  "market_cap": 20840547832.440002,
   "shares_outstanding": 80508954.0,
   "company_name": "MongoDB, Inc.",
   "next_earnings": "2027-03-02",
@@ -10,5 +10,6 @@
     "2024-01-31": 1683011000.0,
     "2023-01-31": 1284040000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

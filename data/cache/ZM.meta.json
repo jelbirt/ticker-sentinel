@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:08:00.394597+00:00",
-  "market_cap": 26121188219.516144,
+  "fetched_at": "2026-12-16T12:54:19.803049+00:00",
+  "market_cap": 25692193240.8,
   "shares_outstanding": 289587390.0,
   "company_name": "Zoom Communications, Inc.",
   "next_earnings": "2027-02-25",
@@ -10,5 +10,6 @@
     "2024-01-31": 4527224000.0,
     "2023-01-31": 4392960000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

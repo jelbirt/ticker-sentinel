@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-10T21:00:22.111318+00:00",
-  "market_cap": 62983870873.43559,
+  "fetched_at": "2026-12-16T12:53:50.158096+00:00",
+  "market_cap": 67525787191.35,
   "shares_outstanding": 361042545.0,
   "company_name": "Datadog, Inc.",
   "next_earnings": "2027-02-11",
@@ -10,5 +10,6 @@
     "2023-12-31": 2128359000.0,
     "2022-12-31": 1675100000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

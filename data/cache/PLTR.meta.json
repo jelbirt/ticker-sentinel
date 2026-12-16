@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:07:57.264831+00:00",
-  "market_cap": 450780851100.33606,
+  "fetched_at": "2026-12-16T12:54:08.743123+00:00",
+  "market_cap": 428794170473.04004,
   "shares_outstanding": 2409497474.0,
   "company_name": "Palantir Technologies Inc.",
   "next_earnings": "2027-02-01",
@@ -10,5 +10,6 @@
     "2023-12-31": 2225012000.0,
     "2022-12-31": 1905871000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

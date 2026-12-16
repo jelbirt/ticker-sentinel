@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:07:49.368952+00:00",
-  "market_cap": 256721599671.36197,
+  "fetched_at": "2026-12-16T12:53:48.606128+00:00",
+  "market_cap": 238840743741.75,
   "shares_outstanding": 1030596521.0,
   "company_name": "CrowdStrike Holdings, Inc.",
   "next_earnings": "2027-03-02",
@@ -10,5 +10,6 @@
     "2024-01-31": 3055555000.0,
     "2023-01-31": 2241236000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

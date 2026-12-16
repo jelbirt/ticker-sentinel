@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:07:53.867299+00:00",
-  "market_cap": 13967005454.854,
+  "fetched_at": "2026-12-16T12:54:00.821367+00:00",
+  "market_cap": 13908182126.51,
   "shares_outstanding": 286944133.0,
   "company_name": "Dynatrace, Inc.",
   "next_earnings": "2027-02-08",
@@ -10,5 +10,6 @@
     "2024-03-31": 1430530000.0,
     "2023-03-31": 1158530000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

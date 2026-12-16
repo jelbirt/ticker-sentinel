@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-10T21:00:31.890493+00:00",
-  "market_cap": 8464335778.208923,
+  "fetched_at": "2026-12-16T12:54:05.526392+00:00",
+  "market_cap": 7956436226.119999,
   "shares_outstanding": 48836461.0,
   "company_name": "HubSpot, Inc.",
   "next_earnings": "2027-02-10",
@@ -10,5 +10,6 @@
     "2023-12-31": 2170230000.0,
     "2022-12-31": 1730969000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

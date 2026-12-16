@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-08T16:54:16.107094+00:00",
-  "market_cap": 6602637978.915047,
+  "fetched_at": "2026-12-16T12:54:16.913481+00:00",
+  "market_cap": 5096279041.8,
   "shares_outstanding": 281562378.0,
   "company_name": "Klaviyo, Inc. Series A",
   "next_earnings": "2027-02-09",
@@ -10,5 +10,6 @@
     "2023-12-31": 698099000.0,
     "2022-12-31": 472748000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

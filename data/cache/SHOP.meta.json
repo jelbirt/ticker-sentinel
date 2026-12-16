@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:07:52.231887+00:00",
-  "market_cap": 198175842090.94208,
+  "fetched_at": "2026-12-16T12:53:58.101547+00:00",
+  "market_cap": 216804689462.24002,
   "shares_outstanding": 1286522012.0,
   "company_name": "Shopify Inc.",
   "next_earnings": "2027-02-10",
@@ -10,5 +10,6 @@
     "2023-12-31": 7060000000.0,
     "2022-12-31": 5600000000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

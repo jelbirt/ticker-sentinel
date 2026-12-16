@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:08:01.386520+00:00",
-  "market_cap": 8754016159.383133,
+  "fetched_at": "2026-12-16T12:54:22.322139+00:00",
+  "market_cap": 8146245205.139999,
   "shares_outstanding": 105699302.0,
   "company_name": "Elastic N.V.",
   "next_earnings": "2027-02-25",
@@ -10,5 +10,6 @@
     "2024-04-30": 1267321000.0,
     "2023-04-30": 1068989000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

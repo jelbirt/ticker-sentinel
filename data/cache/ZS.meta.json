@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:08:02.375114+00:00",
-  "market_cap": 45578544770.52429,
+  "fetched_at": "2026-12-16T12:54:23.725165+00:00",
+  "market_cap": 42423988960.8,
   "shares_outstanding": 164128710.0,
   "company_name": "Zscaler, Inc.",
   "next_earnings": "2027-02-25",
@@ -10,5 +10,6 @@
     "2024-07-31": 2167771000.0,
     "2023-07-31": 1616952000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

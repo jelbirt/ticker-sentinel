@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-11T22:07:43.163201+00:00",
-  "market_cap": 110897312839.70673,
+  "fetched_at": "2026-12-16T12:53:52.807076+00:00",
+  "market_cap": 123122075282.70001,
   "shares_outstanding": 358392255.0,
   "company_name": "Cloudflare, Inc.",
   "next_earnings": "2027-02-09",
@@ -10,5 +10,6 @@
     "2023-12-31": 1296745000.0,
     "2022-12-31": 975241000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

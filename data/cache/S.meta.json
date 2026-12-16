@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-12T20:53:22.277323+00:00",
-  "market_cap": 10778698407.569458,
+  "fetched_at": "2026-12-16T12:54:20.939683+00:00",
+  "market_cap": 11042355123.359999,
   "shares_outstanding": 346916592.0,
   "company_name": "SentinelOne, Inc.",
   "next_earnings": "2027-03-11",
@@ -10,5 +10,6 @@
     "2024-01-31": 621154000.0,
     "2023-01-31": 422179000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

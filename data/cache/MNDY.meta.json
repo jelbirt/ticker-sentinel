@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-09T19:07:55.613228+00:00",
-  "market_cap": 2883940449.784149,
+  "fetched_at": "2026-12-16T12:54:04.231884+00:00",
+  "market_cap": 2672992544.37,
   "shares_outstanding": 42274119.0,
   "company_name": "monday.com Ltd.",
   "next_earnings": "2027-02-08",
@@ -10,5 +10,6 @@
     "2023-12-31": 729695000.0,
     "2022-12-31": 519029000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }

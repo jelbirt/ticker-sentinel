@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-11T22:07:49.487673+00:00",
-  "market_cap": 78414632517.47131,
+  "fetched_at": "2026-12-16T12:54:07.073632+00:00",
+  "market_cap": 80199846590.0,
   "shares_outstanding": 1037917000.0,
   "company_name": "ServiceNow, Inc.",
   "next_earnings": "2027-01-27",
@@ -10,5 +10,6 @@
     "2023-12-31": 8971000000.0,
     "2022-12-31": 7245000000.0
   },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
   "source": "yfinance"
 }
