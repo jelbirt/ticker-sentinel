@@ -15,13 +15,7 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- `rotation-rounds-19-20` (opened 2026-12-31, PR #68, worktree
-  `../ticker-sentinel.rotation-rounds-19-20`): refreshes #19 and #20
-  (issues #66 and #67). No swap; QLYS joins the bench from the screen and
-  leaves `screen.candidates`. Touches `SPEC.md` and `config/watchlist.yaml`
-  only.
-- Owner gate after merge: `python -m sentinel.backfill --apply --tickers
-  QLYS` on main, as its own commit.
+- none open.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
@@ -38,6 +32,14 @@ made every second merge conflict here.
   relation instead.
 
 ## Done
+- `rotation-rounds-19-20` (2026-12-31, merged as PR #68, worktree torn
+  down, apply `ba78703`): refreshes #19 and #20 (issues #66 and #67). No
+  swap: SNOW and IOT qualified at 3 of 3 (round 18's revenue-fallback steps
+  backed out of the streak count, owner decision 2026-12-31), and no
+  eligible bench name cleared KVYO's 35.8. The screen's pick, QLYS (63.2,
+  growth 10.4 percent), joined the bench and left `screen.candidates`; its
+  apply took it from 6 to 16 quarters. Round 20 waited for QLYS's first
+  window instead of screening again.
 - `schedule-heartbeat` (2026-12-12, merged as PR #63 on 2026-12-13 02:09
   UTC, worktree torn down): GitHub's cron for daily-report started 11.5 to
   16.7h late the week of 2026-12-07, and the weekly digest's `workflow_run`
@@ -376,7 +378,7 @@ made every second merge conflict here.
 ## Next gates (owner)
 - Weekly watchlist candidate refresh: live since 2026-08-15. A digest issue
   opens Saturdays (label `watchlist-refresh`, owner-assigned); do the refresh
-  from the issue. Bench: WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, GTLB (a structured `bench:`
+  from the issue. Bench: WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, GTLB, QLYS (a structured `bench:`
   key in watchlist.yaml). Calibration complete: rounds 1-5 (issues #6, #22, #24, #25, #26)
   all closed with no changes; the option-3 decision (2026-08-31, SPEC 7.0.1
   round 3) is STAY MANUAL, reaffirmed 2026-09-17 (round 5: 14 of 20
@@ -410,22 +412,24 @@ made every second merge conflict here.
   out for ZETA, then RBRK out for GWRE; KVYO joined the bench (apply
   `ce97220`). Round 17 (issue #59, 2026-12-06, PR #61) made no changes: GTLB
   qualified at 3 of 3, but KVYO, the only bench name that clears behind it,
-  was still in its first window. Round 18 (issue #62, 2026-12-12, PR #64) swapped GTLB out for KVYO;
-  the same day PR #65 fixed the revenue source (Yahoo dropped "Total
-  Revenue"; five steps that week were that fallback, not business).
-  Standing watch items for refresh #19 (Sat 2026-12-19): KVYO's first
-  window on the watchlist and GTLB's first on the bench. The revenue
-  repair: no cache entry has `revenue_label` yet, so the next real run
-  (Tue 12-15) refetches all 28 names; ADSK, TEAM, RBRK, IOT and APPF step
-  back up with the newest column unchanged (the repair, not business), and
-  the PR #65 read-only check against `b1d385c` should then read 0.00% on
-  every line (must land before APPF reports 2027-01-28). Which streak count
-  round 19 adopts: backed out, SNOW and IOT both reach 3 of 3 if they hold
-  a bottom slot on 12-19, one swap per round, and no eligible bench name
-  clears the 35.7 tail, so a qualifier calls for the screen. The October
-  quarters: any posted by 12-15 land with that full refetch, which also
-  moves every name's weekly refetch to about 12-22. The LLM tone rejection
-  count. The heartbeat's first slot (Tue 12-15): one `daily-report slot
-  2026-12-15` run, the email near 05:41 UTC plus tick drift.
+  was still in its first window. Round 18 (issue #62, 2026-12-12, PR #64)
+  swapped GTLB out for KVYO; the same day PR #65 fixed the revenue source
+  (Yahoo dropped "Total Revenue"; five steps that week were that fallback,
+  not business). Rounds 19 and 20 (issues #66 and #67, recorded together
+  2026-12-31, PR #68) made no swap: SNOW and IOT qualified, no eligible
+  bench name cleared, and QLYS joined the bench from the screen (apply
+  `ba78703`). Standing watch items for refresh #21 (Sat 2027-01-02): QLYS is
+  first shadow-scored by the next daily run after the 12-31 merge, so its
+  first full 5-run window ends with refresh #22 (Sat 2027-01-09) at the
+  earliest; until then the rule waits rather than screening again, and once
+  eligible it is the likely pick with SNOW out first (it cleared the tail by
+  27.4 in the screen). HUBS at 2 of 3: a third qualifier if it holds a
+  bottom slot. The October quarters for the eleven names still on July (ten
+  January-year names and GWRE) and CRWD's and ZS's hollow columns, from the
+  next weekly refetch (01-01 or 01-02). No report in the next window (NOW on
+  2027-01-27 is the first). The LLM tone rejection count. Heartbeat
+  coverage: the 12-15 slot never ran (one tick that day, before 05:23 UTC,
+  and a day with no later tick is skipped by design), so check each window
+  for a missing slot.
 - (done) First scheduled run after merge created `data/cache/run_history.json`
   on 2026-08-07; change detection live since 2026-08-08.
