@@ -1828,8 +1828,7 @@ recorded 2026-11-14 with round 13):**
 - Watch items for round 20: QLYS's first window on the bench; SNOW and IOT
   at 3 of 3 with no eligible clearer; HUBS at 1 of 3; the October quarters
   for the eleven names still on their July quarter and CRWD's and ZS's
-  hollow columns,
-  from the next weekly refetch; the tone rejection count.
+  hollow columns, from the next weekly refetch; the tone rejection count.
 - What mattered: PR #65's repair reversing all five fallback steps, which
   settles the streak count, and a bench with no name that clears. What was
   noise: change activity (score 16, revisions 7, trend state 7, rank 5)
@@ -1887,9 +1886,9 @@ recorded 2026-11-14 with round 13):**
   downtrend on 12-24; short float up to 3.9 percent on 12-26), CRWD 1
   (12-24, a 3.9 one-run fall), GWRE 1 (12-26; estimate cuts, 10 down vs 2
   up, and short float up to 6.3 percent), SHOP 1 (12-26; estimate cuts, 10
-  down vs 3 up, and short interest up 104 percent). DDOG set `death_cross` on the 12-22 boundary run with its
-  technical leg already at 0, so its composite stayed 33.0, and one price
-  event alone does not list a name.
+  down vs 3 up, and short interest up 104 percent). DDOG set `death_cross`
+  on the 12-22 boundary run with its technical leg already at 0, so its
+  composite stayed 33.0, and one price event alone does not list a name.
 - LLM tone (PR #39): 1 rejection in 25 calls (12-25, a narrative that
   dropped digest ticker NET).
 - Decay gate: 0 hits. The lowest live `r40_trend` in the universe is KVYO
