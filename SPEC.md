@@ -1758,7 +1758,8 @@ recorded 2026-11-14 with round 13):**
   35.0. Streak count (owner decision, 2026-12-31): round 18's
   revenue-fallback steps are backed out, as the source-change rubric line
   says, which here equals the digest's count because its 12-11 end
-  predates the fallback; as reported (IOT 31.9 and TEAM 27.0 on 12-12),
+  predates the IOT and TEAM steps (the earlier APPF, ADSK and RBRK steps
+  touched no bottom-3 slot); as reported (IOT 31.9 and TEAM 27.0 on 12-12),
   IOT would be at 3 of 3 and SNOW at 1. One swap per round: SNOW and IOT
   have stood equally long, so the tie goes to the lower score, SNOW. KVYO,
   in its first window on the watchlist, is 17th of 20 at 35.8, 0.1 above
@@ -1826,7 +1827,8 @@ recorded 2026-11-14 with round 13):**
 - Automate-vs-manual: stay manual.
 - Watch items for round 20: QLYS's first window on the bench; SNOW and IOT
   at 3 of 3 with no eligible clearer; HUBS at 1 of 3; the October quarters
-  for the eleven January-year names and CRWD's and ZS's hollow columns,
+  for the eleven names still on their July quarter and CRWD's and ZS's
+  hollow columns,
   from the next weekly refetch; the tone rejection count.
 - What mattered: PR #65's repair reversing all five fallback steps, which
   settles the streak count, and a bench with no name that clears. What was
@@ -1846,7 +1848,8 @@ recorded 2026-11-14 with round 13):**
   <copy of run_history.json at the 12-26 run>`) both end on "refresh the
   bench"; the replay lists QLYS under "No snapshots this window", since no
   run has scored it yet, and `python -m sentinel.screen` on the same inputs
-  names it "not shadow-scored on the bench this window". Neither tool can
+  names it "not shadow-scored on the bench this window" and picks INTU
+  (62.9, a slower grower) from the pool in its place. Neither tool can
   test a name no run has scored, so the first-window line in the rubric
   decides, as it did for KVYO in round 17: QLYS cleared by 27.4 in the
   round 19 screen, so the round waits for its window instead of screening
@@ -1865,13 +1868,13 @@ recorded 2026-11-14 with round 13):**
   is eligible from the first full digest window after merge.
 - Boundary: no fundamental step on the 12-22 boundary run or inside the
   window, on the watchlist or the bench. All 28 caches refetched on the
-  12-24 run (11:57 UTC) with no October quarter for the January-year
-  names, and CRWD and ZS still score as of 2026-07-31 under the
+  12-24 run (11:57 UTC) with no October quarter for those eleven names,
+  and CRWD and ZS still score as of 2026-07-31 under the
   "incomplete at the source" note. Checked live on 12-31, Yahoo's
   quarterly statements for SNOW, IOT, MDB, ADSK and CRWD still end at
   2026-07-31 while its quote data gives 2026-10-31 as the most recent
-  quarter: posting lag at the source, about four weeks after the 12-01 to
-  12-03 reports. Method 2 on every run; no apply.
+  quarter: posting lag at the source, four to five weeks after ADSK's
+  11-24 report and MDB's, SNOW's and IOT's on 12-01 to 12-03. Method 2 on every run; no apply.
 - Attribution: SNOW +14.7 (T +36.7) and DT +15.8 (T +39.6) went from
   `mixed` to `uptrend`; ADSK +3.1 (T +7.8, still `downtrend`). A quiet
   holiday week: IGV fell 1.1 percent on 12-22, then rose 0.1 and 1.2 on
@@ -1883,8 +1886,8 @@ recorded 2026-11-14 with round 13):**
   to 12-25; the same estimate cuts and short interest), TEAM 2 (broke into
   downtrend on 12-24; short float up to 3.9 percent on 12-26), CRWD 1
   (12-24, a 3.9 one-run fall), GWRE 1 (12-26; estimate cuts, 10 down vs 2
-  up, and short float up to 6.3 percent), SHOP 1 (12-26; short interest up
-  104 percent). DDOG set `death_cross` on the 12-22 boundary run with its
+  up, and short float up to 6.3 percent), SHOP 1 (12-26; estimate cuts, 10
+  down vs 3 up, and short interest up 104 percent). DDOG set `death_cross` on the 12-22 boundary run with its
   technical leg already at 0, so its composite stayed 33.0, and one price
   event alone does not list a name.
 - LLM tone (PR #39): 1 rejection in 25 calls (12-25, a narrative that
