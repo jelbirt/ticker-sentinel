@@ -351,7 +351,7 @@ written from observed rounds rather than guessed up front. From refresh #3 the
 checklist adds the decision on automating proposal drafting against this rubric
 vs staying manual.
 
-**Working rubric (as of round 18):**
+**Working rubric (as of round 20):**
 - Act on **decay-gate hit counts**, not on composite deltas. A name with 0 gate
   hits has not shown persistent decay however far its composite moved. But read
   a zero for what it is: the gate needs `r40_trend` below
@@ -571,7 +571,9 @@ vs staying manual.
   the parquet against its previous commit (`git show {sha}:data/cache/{T}.parquet`)
   before reading it as business or counting it toward a level streak.
   Five of round 18's six steps were Yahoo dropping "Total Revenue" for
-  "Operating Revenue"; TEAM's put TEAM into the bottom 3.
+  "Operating Revenue"; TEAM's put TEAM into the bottom 3. Round 19 backed
+  those steps out of the streak count (owner decision, 2026-12-31) once PR
+  #65's repair put all five names back on their earlier scores.
 
 **Round 1 (issue #6, 2026-08-15, window 2026-08-11 to 2026-08-15, 5 runs):**
 - Outcome: no changes. DDOG held (0 of 5 gate hits, drop was composite-only,
@@ -1734,6 +1736,174 @@ recorded 2026-11-14 with round 13):**
 - What mattered: the revenue-row fallback behind five fundamental steps,
   and KVYO's eligibility. What was noise: change activity (score 16, short
   interest 10, trend state 10) and the technical selloff.
+
+**Round 19 (issue #66, 2026-12-19, window 2026-12-12 to 2026-12-19, 5 runs):**
+- Outcome: bench refresh, no swap. SNOW and IOT qualify under the level
+  rule, no eligible bench name clears the tail, and the screen's rule pick,
+  QLYS, joins the bench. Every daily-report and weekly-refresh run that ran
+  succeeded. The 12-15 slot never ran: PR #63's heartbeat (merged 12-13)
+  got one tick that day, at 04:02 UTC, before the 05:23 slot, and a day
+  with no tick after the slot is skipped, not caught up (`decide` in
+  `heartbeat.py`). So no run read the 12-14 bar, the 5-run window reaches
+  back to 12-12, round 18's last run, and the two earlier window ends the
+  digest reads move to 12-11 and 12-04 (`_window_ends`). The four slot runs
+  started 07:11 to 12:53 UTC, each before the New York close, so each read
+  the prior session; the 12-12 run was the last from the cron.
+- Level table: SNOW (33.3, `r40_fcf` 54.0, 3rd consecutive bottom-3
+  window, windows 17 to 19), dilution and both SBC tiers, `r40_trend`
+  0.078; IOT (35.0, 43.3, 3rd window, 17 to 19), the first SBC tier,
+  0.011; HUBS (35.7, 38.9, 1st window), no flags, 0.020. All three are
+  live with 0 gate hits; SNOW and IOT qualify. Bottom 3 on 12-19: SNOW
+  33.3, IOT 35.0, HUBS 35.7; on 12-11 and 12-04, GTLB 30.7, SNOW 33.3, IOT
+  35.0. Streak count (owner decision, 2026-12-31): round 18's
+  revenue-fallback steps are backed out, as the source-change rubric line
+  says, which here equals the digest's count because its 12-11 end
+  predates the fallback; as reported (IOT 31.9 and TEAM 27.0 on 12-12),
+  IOT would be at 3 of 3 and SNOW at 1. One swap per round: SNOW and IOT
+  have stood equally long, so the tie goes to the lower score, SNOW. KVYO,
+  in its first window on the watchlist, is 17th of 20 at 35.8, 0.1 above
+  HUBS, with the lowest `r40_trend` in the universe (-0.047, live).
+- Replacement: none. With SNOW out the bottom 3 would be IOT 35.0, HUBS
+  35.7 and KVYO 35.8, so the tail is 35.8, and 0 eligible bench names
+  clear it: growth tier S 0.0, ZS 16.7, ESTC 18.6 and RBRK 27.3 sit below
+  it, and GTLB (30.7, growth 23.0 percent) joined the bench after the 12-12
+  run, so it is shadow-scored on 4 of the window's 5 runs and not eligible
+  yet; fallback tier OKTA 23.1, WDAY 24.1 and ZM 33.8 sit below it too.
+  With IOT as the outgoing name (the as-reported reading) the tail is also
+  35.8. No bench name would clear while still in its first window, so the
+  rule calls for the screen.
+- Boundary: two steps on the 12-12 boundary run (against 12-11), IOT 35.0
+  to 31.9 and TEAM 36.2 to 27.0, the revenue fallback round 18 recorded
+  (its window ended on the same run). Five steps inside the window, all on
+  12-16 and none a report (the newest column did not change): PR #65's
+  repair, merged 12-12, refetched all 28 caches on the 12-16 run under the
+  "Gross Profit + Cost Of Revenue" revenue label and put each fallback name
+  back on its earlier score: ADSK 66.1 to 73.6, APPF 43.5 to 55.5, IOT 31.9
+  to 35.0, TEAM 27.0 to 36.2, and RBRK 22.8 to 27.3 on the bench. The
+  post-merge check against b1d385c reads a 0.00 percent worst gap. Method 2
+  on every run; no apply. No October quarter posted: SNOW, IOT, MDB, ADSK
+  and GWRE, and on the bench GTLB, OKTA, WDAY, ZM, S and RBRK, refetched on
+  12-16 with 2026-07-31 still newest. CRWD's and ZS's 2026-10-31 columns
+  hold share counts only, so every run scored them as of 2026-07-31 under
+  the "incomplete at the source" data note.
+- Attribution: a software rebound on the technical leg. IOT +28.2 (F
+  +3.1, T +66.0), NET +26.8 (T +66.9), PLTR +19.4 (T +48.4) and CRWD +18.6
+  (T +46.6) went from `mixed` to `uptrend`; APPF +13.8 (F +12.0, T +16.6),
+  TEAM +5.5 (F +9.2, `downtrend` to `mixed`), FTNT +4.8 (T +12.0) and ADSK
+  +4.4 (F +7.5, T -0.3). The window's runs read the 12-11 and 12-15 to
+  12-18 bars; IGV fell 1.1 percent on 12-14, then rose 0.6, 1.3, 3.4 and
+  3.2 on 12-15 to 12-18 (QQQ +4.5 on 12-17).
+- Bench and refresh: WDAY 24.1, ZM 33.8, S 0.0, ESTC 18.6, ZS 16.7, OKTA
+  23.1, RBRK 27.3 and GTLB 30.7 on the fundamental leg; 0 eligible names
+  clear 35.8. `python -m sentinel.screen` (21 candidates, measured against
+  the 12-31 run with SNOW outgoing; no fundamental step since 12-16, so the
+  tail is the same 35.8): the only growth-tier candidate that clears is
+  DUOL (79.1, growth 38.7 percent), in warm-up (yfinance only, 6 quarters;
+  the EDGAR gate rejected it, 3 of 20 overlap checks failed), so not
+  eligible. AXON (35.0, growth 33.6 percent) misses the tail by 0.8; TWLO
+  32.2, PCOR 28.8, TOST 27.6 and SAIL 9.2 sit lower, and APP and VEEV do
+  not score yet. The rule pick is QLYS, a slower grower (63.2, growth 10.4
+  percent, `r40_fcf` 55.4, `r40_trend` 0.037 live, passes_all_r40), ahead
+  of INTU 62.9, ADBE 57.8, CRM 53.5 and PAYC 49.7, the other fallback-tier
+  names that clear. QLYS joins the bench with this round and leaves
+  `screen.candidates`. Backfill dry run: ACCEPT, 6 to 16 quarters (+10), 4
+  empty cells filled, 20 of 20 overlap checks matched; the apply is
+  owner-gated after merge. Next report 2027-02-02.
+- Deterioration watch: 16 listings in 5 runs (5, 3, 4, 3, 1). DT 5 (every
+  run; estimate cuts, 6 down vs 0 up, and short interest up 22 percent),
+  CRWD 4 (12-12 to 12-18; short interest up 35 percent, week falls up to
+  27.1 before the rebound), APPF 4 (12-12 to 12-18; week falls up to
+  30.4), TEAM 1 (12-12, a 5.5 one-run fall on the fallback step), GTLB 1
+  (12-12, its last run in the universe; 25 down vs 0 up), NOW 1 (12-17, a
+  new death cross with estimate cuts, 2 down vs 0 up).
+- LLM tone (PR #39): 2 rejections in 25 calls (12-18, a narrative that
+  dropped digest ticker NET; 12-19, one that dropped DT), up from 1 in
+  round 18.
+- Decay gate: 0 hits. The lowest live `r40_trend` in the universe is KVYO
+  -0.047 (then DT 0.003, NOW 0.007); on the bench RBRK -0.035, S -0.033,
+  ZS -0.018 and OKTA -0.006, all against -0.10. Coverage 18 of 20 live
+  (MNDY, SHOP still in warm-up).
+- Automate-vs-manual: stay manual.
+- Watch items for round 20: QLYS's first window on the bench; SNOW and IOT
+  at 3 of 3 with no eligible clearer; HUBS at 1 of 3; the October quarters
+  for the eleven January-year names and CRWD's and ZS's hollow columns,
+  from the next weekly refetch; the tone rejection count.
+- What mattered: PR #65's repair reversing all five fallback steps, which
+  settles the streak count, and a bench with no name that clears. What was
+  noise: change activity (score 16, revisions 7, trend state 7, rank 5)
+  and the technical rebound.
+
+**Round 20 (issue #67, 2026-12-26, window 2026-12-22 to 2026-12-26, 5 runs):**
+- Outcome: no changes, read against the list after round 19 (QLYS on the
+  bench, not yet shadow-scored). SNOW and IOT still qualify and no eligible
+  bench name clears the tail; QLYS would clear and has not had its first
+  window, so the rule rechecks next round rather than screening again
+  (SPEC 7.0). Every daily-report and weekly-refresh run succeeded; the five
+  slot runs started 06:56 to 11:56 UTC. 12-25 was a market holiday, so the
+  12-25 and 12-26 runs both read the 12-24 bar.
+- Reading the digest: issue #67 and a replay on this round's config
+  (`python -m sentinel.digest --config config/watchlist.yaml --history
+  <copy of run_history.json at the 12-26 run>`) both end on "refresh the
+  bench"; the replay lists QLYS under "No snapshots this window", since no
+  run has scored it yet, and `python -m sentinel.screen` on the same inputs
+  names it "not shadow-scored on the bench this window". Neither tool can
+  test a name no run has scored, so the first-window line in the rubric
+  decides, as it did for KVYO in round 17: QLYS cleared by 27.4 in the
+  round 19 screen, so the round waits for its window instead of screening
+  again.
+- Level table: SNOW (33.3, `r40_fcf` 54.0, 4th consecutive bottom-3
+  window, windows 17 to 20), dilution and both SBC tiers, `r40_trend`
+  0.078; IOT (35.0, 43.3, 4th window, 17 to 20), the first SBC tier,
+  0.011; HUBS (35.7, 38.9, 2nd window, 19 and 20), no flags, 0.020. All
+  live with 0 gate hits. SNOW and IOT qualify (the digest counts at most 3
+  windows), and SNOW still goes first. Bottom 3 on 12-26: SNOW 33.3, IOT
+  35.0, HUBS 35.7.
+- Replacement: none. The tail with SNOW out is still KVYO's 35.8. GTLB is
+  eligible from this window (shadow-scored on all 5 runs) at 30.7, below
+  it; the other bench scores are unchanged from round 19, so 0 eligible
+  names clear. QLYS (63.2 in the round 19 screen) joins with this PR, so it
+  is eligible from the first full digest window after merge.
+- Boundary: no fundamental step on the 12-22 boundary run or inside the
+  window, on the watchlist or the bench. All 28 caches refetched on the
+  12-24 run (11:57 UTC) with no October quarter for the January-year
+  names, and CRWD and ZS still score as of 2026-07-31 under the
+  "incomplete at the source" note. Checked live on 12-31, Yahoo's
+  quarterly statements for SNOW, IOT, MDB, ADSK and CRWD still end at
+  2026-07-31 while its quote data gives 2026-10-31 as the most recent
+  quarter: posting lag at the source, about four weeks after the 12-01 to
+  12-03 reports. Method 2 on every run; no apply.
+- Attribution: SNOW +14.7 (T +36.7) and DT +15.8 (T +39.6) went from
+  `mixed` to `uptrend`; ADSK +3.1 (T +7.8, still `downtrend`). A quiet
+  holiday week: IGV fell 1.1 percent on 12-22, then rose 0.1 and 1.2 on
+  12-23 and 12-24.
+- Bench: WDAY 24.1, ZM 33.8, S 0.0, ESTC 18.6, ZS 16.7, OKTA 23.1, RBRK
+  27.3 and GTLB 30.7 on the fundamental leg; QLYS is not yet scored by a
+  run. 0 eligible names clear 35.8.
+- Deterioration watch: 9 listings in 5 runs (1, 1, 3, 1, 3). DT 4 (12-22
+  to 12-25; the same estimate cuts and short interest), TEAM 2 (broke into
+  downtrend on 12-24; short float up to 3.9 percent on 12-26), CRWD 1
+  (12-24, a 3.9 one-run fall), GWRE 1 (12-26; estimate cuts, 10 down vs 2
+  up, and short float up to 6.3 percent), SHOP 1 (12-26; short interest up
+  104 percent). DDOG set `death_cross` on the 12-22 boundary run with its
+  technical leg already at 0, so its composite stayed 33.0, and one price
+  event alone does not list a name.
+- LLM tone (PR #39): 1 rejection in 25 calls (12-25, a narrative that
+  dropped digest ticker NET).
+- Decay gate: 0 hits. The lowest live `r40_trend` in the universe is KVYO
+  -0.047 (then DT 0.003, NOW 0.007); on the bench RBRK -0.035, S -0.033,
+  ZS -0.018 and OKTA -0.006, all against -0.10. Coverage 18 of 20 live
+  (MNDY, SHOP still in warm-up).
+- Automate-vs-manual: stay manual.
+- Watch items for round 21: the QLYS backfill apply after merge and its
+  first full window; on the screen's numbers QLYS clears the tail, so once
+  eligible it is the likely pick and SNOW goes out first. HUBS at 2 of 3,
+  a third qualifier if it holds a bottom slot. The October quarters, from
+  the next weekly refetch (the 12-31 run started at 07:19 UTC, before the
+  12-24 fetch time, so 01-01 or 01-02). No report in the next window (NOW
+  on 2027-01-27 is the first). The tone rejection count.
+- What mattered: a second round with no eligible clearer, which leaves the
+  swap to QLYS's first eligible window. What was noise: change activity
+  (short interest 11, trend state 4, score 4, rank 2) and the holiday week.
 
 **What the digest carries as of 2026-08-16** (branch `rotation-evidence`,
 answering round-1 gaps 1 and 2 and preparing the refresh #3 decision):
