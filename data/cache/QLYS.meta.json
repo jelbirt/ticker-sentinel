@@ -1,0 +1,15 @@
+{
+  "fetched_at": "2026-12-31T16:02:25.247192+00:00",
+  "market_cap": 8625069666.8042,
+  "shares_outstanding": 34909416.0,
+  "company_name": "Qualys, Inc.",
+  "next_earnings": "2027-02-02",
+  "annual_revenue": {
+    "2025-12-31": 669125000.0,
+    "2024-12-31": 607571000.0,
+    "2023-12-31": 554458000.0,
+    "2022-12-31": 489723000.0
+  },
+  "revenue_label": "Gross Profit + Cost Of Revenue",
+  "source": "yfinance"
+}
