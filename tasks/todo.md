@@ -15,7 +15,13 @@ made every second merge conflict here.
   `run_history.json`; discard that change rather than committing it.
 
 ## Active workstreams
-- none open.
+- `rotation-rounds-19-20` (opened 2026-12-31, PR #68, worktree
+  `../ticker-sentinel.rotation-rounds-19-20`): refreshes #19 and #20
+  (issues #66 and #67). No swap; QLYS joins the bench from the screen and
+  leaves `screen.candidates`. Touches `SPEC.md` and `config/watchlist.yaml`
+  only.
+- Owner gate after merge: `python -m sentinel.backfill --apply --tickers
+  QLYS` on main, as its own commit.
 
   One branch per workstream via `scripts/new-worktree.sh <branch>`; main is the
   review inbox; merge back via PR.
