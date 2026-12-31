@@ -82,13 +82,18 @@ universe:
 # (growth 27.0 percent, fundamental 35.8, r40_fcf 41.6, r40_trend-live; no
 # flags), the screen's rule pick once no bench name cleared the tail. Eligible
 # to swap in after one full digest window on the bench.
-bench: [WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, GTLB]   # reserve swap candidates, shadow-scored, never ranked; owner-gated like universe
+# bench refresh (2026-12-31, SPEC 7.0): QLYS added from the round 19 screen
+# (growth 10.4 percent, fundamental 63.2, r40_fcf 55.4, r40_trend-live;
+# passes_all_r40), the screen's rule pick, a slower grower, once no bench name
+# cleared the tail and the only growth-tier candidate that did (DUOL) was in
+# warm-up. Eligible to swap in after one full digest window on the bench.
+bench: [WDAY, ZM, S, ESTC, ZS, OKTA, RBRK, GTLB, QLYS]   # reserve swap candidates, shadow-scored, never ranked; owner-gated like universe
 # Bench screen pool: `python -m sentinel.screen` scores these in memory when the
 # weekly digest's swap check says the bench needs refreshing. Never fetched by a
 # run and never cached; edit freely. Seeded with the round-7 screen's names that
 # are not already in the universe or on the bench (CWAN dropped: no price data).
 screen:
-  candidates: [QLYS, INTU, ADBE, CRM, DUOL, DOCS, APP, VEEV, AXON, PATH,
+  candidates: [INTU, ADBE, CRM, DUOL, DOCS, APP, VEEV, AXON, PATH,
                PCOR, NTNX, TOST, TYL, PCTY, BILL, TENB, TTD, SAIL, PAYC, TWLO]
 benchmark: SPY
 report:
